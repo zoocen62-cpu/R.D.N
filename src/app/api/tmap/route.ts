@@ -1,4 +1,5 @@
 import { readCoordinates } from "@/lib/places";
+import { staticMapSize } from "@/lib/map-geometry";
 import { compareCarRoutes } from "@/lib/server/route-comparison";
 import { loadStaticMap, lookupPlaces } from "@/lib/server/tmap-places";
 import { record, type Observation } from "@/lib/server/upstream";
@@ -77,10 +78,14 @@ export async function POST(request: Request) {
   if (input.mode === "map") {
     const point = readCoordinates(input.lat, input.lon);
     const zoom = Number(input.zoom);
-    if (!point || !Number.isInteger(zoom) || zoom < 6 || zoom > 19 || typeof input.mark !== "boolean") {
+    const width = input.width === undefined ? staticMapSize : input.width;
+    const height = input.height === undefined ? staticMapSize : input.height;
+    if (!point || !Number.isInteger(zoom) || zoom < 6 || zoom > 19 || typeof input.mark !== "boolean"
+      || typeof width !== "number" || !Number.isInteger(width) || width < 1 || width > staticMapSize
+      || typeof height !== "number" || !Number.isInteger(height) || height < 1 || height > staticMapSize) {
       return json({ error: "invalid_request" }, 400);
     }
-    const result = await loadStaticMap(point, zoom, input.mark);
+    const result = await loadStaticMap(point, zoom, input.mark, width, height);
     if ("configuration" in result) return json({ error: "provider_unavailable" }, 503);
     if (result.observation.status !== "ok") return providerError(result.observation);
     if (!(result.data instanceof ArrayBuffer)) return json({ error: "invalid_response" }, 502);

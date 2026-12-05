@@ -6,6 +6,14 @@ const radians = Math.PI / 180;
 const halfExtent = earthRadius * Math.PI;
 const maxLatitude = 85.0511287798066;
 export const staticMapSize = 512;
+export type StaticMapDimensions = { width: number; height: number };
+export const squareStaticMap = { width: staticMapSize, height: staticMapSize };
+
+export function responsiveStaticMap(width: number, height: number): StaticMapDimensions {
+  const scale = staticMapSize / Math.max(width, height);
+  const size = (dimension: number) => Math.max(16, Math.round(dimension * scale / 16) * 16);
+  return { width: size(width), height: size(height) };
+}
 
 export function toWebMercator({ lat, lon }: Coordinates) {
   const clipped = Math.min(maxLatitude, Math.max(-maxLatitude, lat));
@@ -33,17 +41,17 @@ export function lineFromGeoJson(positions: unknown): Coordinates[] | null {
   return path;
 }
 
-export function staticMapPixels(point: Coordinates, center: Coordinates, zoom: number) {
+export function staticMapPixels(point: Coordinates, center: Coordinates, zoom: number, dimensions = squareStaticMap) {
   const position = toWebMercator(point);
   const midpoint = toWebMercator(center);
   const scale = staticMapSize * 2 ** zoom / (2 * halfExtent);
   return {
-    x: staticMapSize / 2 + (position.x - midpoint.x) * scale,
-    y: staticMapSize / 2 - (position.y - midpoint.y) * scale,
+    x: dimensions.width / 2 + (position.x - midpoint.x) * scale,
+    y: dimensions.height / 2 - (position.y - midpoint.y) * scale,
   };
 }
 
-export function staticRouteViewport(paths: RoutePaths) {
+export function staticRouteViewport(paths: RoutePaths, dimensions = squareStaticMap) {
   let left = Infinity;
   let right = -Infinity;
   let bottom = Infinity;
@@ -59,7 +67,9 @@ export function staticRouteViewport(paths: RoutePaths) {
   }
   const center = fromWebMercator({ x: (left + right) / 2, y: (top + bottom) / 2 });
   if (!center) return null;
-  const extent = Math.max(right - left, top - bottom, 1);
-  const fit = Math.floor(Math.log2((staticMapSize - 90) * (2 * halfExtent) / (staticMapSize * extent)));
+  const available = (side: number) => side - 2 * Math.min(45, side / 5);
+  const extent = Math.max(Math.max(right - left, 1) / available(dimensions.width),
+    Math.max(top - bottom, 1) / available(dimensions.height));
+  const fit = Math.floor(Math.log2((2 * halfExtent) / (staticMapSize * extent)));
   return { center, zoom: Math.max(6, Math.min(19, fit)), clipped: fit < 6 };
 }

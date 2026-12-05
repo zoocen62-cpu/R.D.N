@@ -116,13 +116,13 @@ export async function lookupPlaces(input: Query) {
   return { observation: result.observation, places: [...new Map(places.map((place) => [place.id, place])).values()] };
 }
 
-export async function loadStaticMap(point: Coordinates, zoom: number, mark: boolean) {
+export async function loadStaticMap(point: Coordinates, zoom: number, mark: boolean, width: number, height: number) {
   const credential = tmapCredential();
   if ("issue" in credential) return { configuration: credential.issue };
   const url = new URL("https://apis.openapi.sk.com/tmap/staticMap");
   url.search = new URLSearchParams({
     version: "1", appKey: credential.key, coordType: coordinateType, latitude: String(point.lat),
-    longitude: String(point.lon), zoom: String(zoom), width: "512", height: "512", format: "PNG",
+    longitude: String(point.lon), zoom: String(zoom), width: String(width), height: String(height), format: "PNG",
   }).toString();
   if (mark) url.searchParams.set("markers", `${point.lon},${point.lat}`);
   return requestUpstream({

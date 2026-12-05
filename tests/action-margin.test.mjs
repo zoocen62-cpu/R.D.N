@@ -13,6 +13,7 @@ registerHooks({
 });
 
 const { parseCarRoute } = await import("../src/lib/server/route-comparison.ts");
+const { responsiveStaticMap, staticMapPixels, staticRouteViewport } = await import("../src/lib/map-geometry.ts");
 const { analyzeDrivingEvents, calculateActionMargin, initialActionMargin, pendingEvents } = await import("../src/lib/action-margin.ts");
 const { matchGpsPosition, projectRoutePosition } = await import("../src/lib/route-position.ts");
 const { analyzeDifficulty, compareDifficulty } = await import("../src/lib/driving-difficulty.ts");
@@ -28,6 +29,25 @@ const { rerouteAllowance, reroutePolicy } = await import("../src/lib/reroute-pol
 const { loadDistrictProduct, readHotspotPage, sampleDistrictPoints } = await import("../src/lib/server/accident-hotspots.ts");
 
 const coord = (n) => [127 + n * 0.001, 37];
+
+test("rectangular static maps fit both route endpoints and share the raster projection", () => {
+  const path = [{ lat: 37.50, lon: 126.93 }, { lat: 37.59, lon: 127.03 }];
+  for (const [width, height] of [[800, 400], [340, 600]]) {
+    const size = responsiveStaticMap(width, height);
+    assert.equal(Math.max(size.width, size.height), 512);
+    assert.equal(size.width > size.height, width > height);
+    const { center, zoom, clipped } = staticRouteViewport([path], size);
+    assert.equal(clipped, false);
+    for (const point of path) {
+      const pixel = staticMapPixels(point, center, zoom, size);
+      const square = staticMapPixels(point, center, zoom);
+      assert.ok(Math.abs((square.x - 256) - (pixel.x - size.width / 2)) < 1e-8);
+      assert.ok(Math.abs((square.y - 256) - (pixel.y - size.height / 2)) < 1e-8);
+      assert.ok(pixel.x >= 16 && pixel.x <= size.width - 16);
+      assert.ok(pixel.y >= 16 && pixel.y <= size.height - 16);
+    }
+  }
+});
 const point = (n, turnType, properties) => ({
   geometry: { type: "Point", coordinates: coord(n) }, properties: { turnType, ...properties },
 });

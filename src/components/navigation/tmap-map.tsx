@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { staticMapPixels, staticMapSize, staticRouteViewport, type RoutePaths } from "@/lib/map-geometry";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { responsiveStaticMap, squareStaticMap, staticMapPixels, staticRouteViewport, type RoutePaths, type StaticMapDimensions } from "@/lib/map-geometry";
 import type { CarRoute } from "@/lib/car-routes";
 import { formatCoordinates, type Place } from "@/lib/places";
 import { hotspotProducts, type HotspotGroup, type HotspotProduct } from "@/lib/taas/hotspots";
@@ -30,20 +30,39 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
   place: Place | null; paths: RoutePaths; hotspots?: HotspotGroup[]; vehicle?: VehicleView | null;
   completed: RoutePaths; onMapInteraction?: () => void;
 }) {
-  const viewport = useMemo(() => staticRouteViewport(paths), [paths]);
+  const frame = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState<StaticMapDimensions>();
+  const size = dimensions ?? squareStaticMap;
+  const viewport = useMemo(() => staticRouteViewport(paths, size), [paths, size]);
   const center = viewport?.center ?? place?.coordinates ?? koreaCenter;
   const showMarker = Boolean(place && !viewport);
-  const [zoom, setZoom] = useState(viewport?.zoom ?? (place ? placeZoom : defaultZoom));
+  const baseZoom = viewport?.zoom ?? (place ? placeZoom : defaultZoom);
+  const [zoomOffset, setZoomOffset] = useState(0);
+  const zoom = Math.max(6, Math.min(19, baseZoom + zoomOffset));
   const [retry, setRetry] = useState(0);
   const [image, setImage] = useState<{ key: string; url: string }>();
   const [failedKey, setFailedKey] = useState<string>();
-  const key = `${zoom}:${retry}`;
+  const key = `${size.width}:${size.height}:${zoom}:${retry}`;
 
   useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width <= 0 || height <= 0) return;
+      const next = responsiveStaticMap(width, height);
+      setDimensions((current) => current?.width === next.width && current.height === next.height ? current : next);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!dimensions) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await tmapRequest({ mode: "map", ...center, zoom, mark: showMarker }, controller.signal);
+        const response = await tmapRequest({ mode: "map", ...center, zoom, mark: showMarker, ...dimensions }, controller.signal);
         if (!response.ok) throw new Error("Map unavailable");
         const blob = await response.blob();
         if (!controller.signal.aborted) {
@@ -58,29 +77,30 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [key, center, showMarker, zoom]);
+  }, [key, center, showMarker, zoom, dimensions]);
 
   useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
 
   const current = image?.key === key ? image : null;
   const failed = failedKey === key;
   const lines = useMemo(() => paths.map((path) => path.map((point) => {
-    const { x, y } = staticMapPixels(point, center, zoom);
+    const { x, y } = staticMapPixels(point, center, zoom, size);
     return `${x.toFixed(2)},${y.toFixed(2)}`;
-  }).join(" ")), [paths, center, zoom]);
+  }).join(" ")), [paths, center, zoom, size]);
   const start = paths[0]?.[0];
   const end = paths.at(-1)?.at(-1);
-  const vehiclePoint = vehicle && staticMapPixels(vehicle.fix, center, zoom);
+  const vehiclePoint = vehicle && staticMapPixels(vehicle.fix, center, zoom, size);
   return (
     <>
+      <div className="static-map-frame" ref={frame}>
       {current && !failed && <Image unoptimized src={current.url} alt={viewport ? "선택 경로 주변의 TMAP 지도" : place ? `${place.name} 주변의 TMAP 지도` : "대한민국 TMAP 지도"}
-        width={512} height={512} className="static-map-image" />}
+        width={size.width} height={size.height} className="static-map-image" />}
       {current && !failed && lines.length > 0 && <svg className="static-route-layer" role="img"
         aria-label={hotspots?.length ? "자동차 경로선과 과거 사고다발지역" : "TMAP이 반환한 실제 자동차 경로선"}
-        viewBox={`0 0 ${staticMapSize} ${staticMapSize}`}>
+        viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none">
         {hotspots?.flatMap((group) => group.members).map((zone) => zone.area.map((polygon, index) => {
           const d = polygon.map((ring) => ring.map((point, vertex) => {
-            const { x, y } = staticMapPixels(point, center, zoom);
+            const { x, y } = staticMapPixels(point, center, zoom, size);
             return `${vertex ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
           }).join(" ") + " Z").join(" ");
           const { color } = hotspotProducts[zone.product];
@@ -89,12 +109,12 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
         {lines.map((line, index) => <polyline key={index} points={line} fill="none" stroke="#fff" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" />)}
         {lines.map((line, index) => <polyline key={index} points={line} fill="none" stroke="#00855e" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />)}
         {completed.map((path, index) => <polyline key={index} points={path.map((point) => {
-          const { x, y } = staticMapPixels(point, center, zoom);
+          const { x, y } = staticMapPixels(point, center, zoom, size);
           return `${x},${y}`;
         }).join(" ")} fill="none" stroke="#65758a" strokeWidth="5" />)}
         {[start, end].map((point, index) => {
           if (!point) return null;
-          const { x, y } = staticMapPixels(point, center, zoom);
+          const { x, y } = staticMapPixels(point, center, zoom, size);
           return <g key={index} transform={`translate(${x} ${y})`}>
             <circle r="10" fill={index ? "#163853" : "#006445"} stroke="#fff" strokeWidth="2" />
             <text textAnchor="middle" y="4" fill="#fff" fontSize="11" fontWeight="700">{index ? "B" : "A"}</text>
@@ -105,11 +125,15 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
           <path d={vehicle?.fix.heading != null ? "M0 -9 L7 7 L0 4 L-7 7 Z" : "M-5 -5 H5 V5 H-5 Z"} fill="white" />
         </g>}
       </svg>}
+      </div>
       {viewport?.clipped && <div className="map-label static-extent">정적 지도 범위를 벗어난 구간이 있어요.</div>}
       {(!current || failed) && <div className="map-feedback" role="status">{failed ? "TMAP 지도를 불러올 수 없어요." : "TMAP 지도를 불러오는 중…"}
         {failed && <Button className="map-retry" onClick={() => setRetry((value) => value + 1)}>지도 다시 불러오기</Button>}</div>}
-      <MapZoom onZoom={(direction) => { onMapInteraction?.(); setZoom((current) => Math.max(6, Math.min(19, current + direction))); }} />
-      {onMapInteraction && <p className="map-label static-extent">정적 지도 · 차량 위치만 갱신</p>}
+      <MapZoom onZoom={(direction) => {
+        onMapInteraction?.();
+        setZoomOffset(Math.max(6, Math.min(19, zoom + direction)) - baseZoom);
+      }} />
+      {onMapInteraction && !viewport?.clipped && <p className="map-label static-extent">정적 지도 · 차량 위치만 갱신</p>}
     </>
   );
 }
