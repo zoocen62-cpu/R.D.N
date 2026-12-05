@@ -231,6 +231,10 @@ test("held-out unprotected-left and missing traffic do not improve a candidate's
   assert.deepEqual(low.entries.map(({ personalScore }) => personalScore), high.entries.map(({ personalScore }) => personalScore));
   assert.equal(high.entries.find(({ route }) => route.id === "other").difficulty.components.traffic.score, null);
   assert.ok(!high.shared.includes("traffic"));
+  assert.ok(high.limits.some((message) => message.startsWith("일부 구간의 교통정보")));
+  assert.ok(high.limits.some((message) => message.includes("이번 추천에 해당 설정을 반영하지 않았어요")));
+  const noTraffic = recommendRoutes([other], defaultPreferences);
+  assert.ok(noTraffic.limits.some((message) => message.startsWith("확인된 교통정보가 없어")));
   assert.ok(!high.entries.some(({ labels }) => labels.includes("beginner")));
 });
 
@@ -256,6 +260,9 @@ test("difficulty keeps missing traffic separate and compares a shared basis", ()
   assert.equal(compared.get("missing").coverage, .95);
   assert.ok(!compared.get(full.id).shared.includes("traffic"));
   assert.equal(compared.get(full.id).comparativeScore, compared.get("missing").comparativeScore);
+  const fullComparison = recommendRoutes([full, { ...full, id: "also-full" }], defaultPreferences);
+  assert.ok(fullComparison.shared.includes("traffic"));
+  assert.ok(!fullComparison.limits.some((message) => message.includes("혼잡도")));
 });
 
 test("difficulty attributes a short left turn once and gates reviewed evidence", () => {

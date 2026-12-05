@@ -96,14 +96,17 @@ export function recommendRoutes(routes: readonly CarRoute[], preferences: Prefer
     ? adjusted.components.merge.reasons.reduce((total, item) => total + item.points, 0) : null);
   if (mergeChoice) mergeChoice.reasons.push(`진입·진출·분기 ${mergeChoice.difficulty.counts.merges}회 기준으로 부담이 낮아요.`);
   const shared = entries[0]?.difficulty.shared ?? [];
+  const anyTraffic = entries.some(({ difficulty }) => difficulty.components.traffic.coverage > 0);
   return {
     entries: [...ordered, ...entries.filter((entry) => !entry.withinLimit).sort(byTime)],
     preferredId: (recommended ?? fastest)?.route.id,
     shared,
     limits: [
-      ...(!shared.includes("traffic") ? ["정체자료가 후보 전체에서 확보되지 않아 혼잡도를 비교에서 제외했어요."] : []),
+      ...(!shared.includes("traffic") ? [anyTraffic
+        ? "일부 구간의 교통정보가 확인되지 않아 혼잡도를 비교 점수에 반영하지 않았어요. 카드에서 후보별 확인 범위를 볼 수 있어요."
+        : "확인된 교통정보가 없어 혼잡도를 비교 점수에 반영하지 않았어요."] : []),
       ...(!entries[0]?.difficulty.reviewedEvidence.includes("unprotected_left")
-        ? ["비보호 좌회전 자료가 후보 전체에서 검증되면 선호도가 적용돼요."] : []),
+        ? ["후보 전체의 비보호 좌회전 여부를 확인할 자료가 부족해 이번 추천에 해당 설정을 반영하지 않았어요."] : []),
       ...(!motorwayComparable ? ["도로종류 자료가 불완전해 고속도로 선호도를 이번 비교에 적용하지 않았어요."] : []),
       ...(entries.length < 2 ? ["구분할 수 있는 실제 경로가 2개 미만이라 추천 유형 비교를 보류했어요."]
         : eligible.length < 2 ? ["추가 소요시간 허용 범위 안에 비교 가능한 경로가 2개 미만이에요."] : []),

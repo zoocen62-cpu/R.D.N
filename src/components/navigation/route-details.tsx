@@ -55,6 +55,7 @@ export function RouteCard({ route, selected, onSelect, difficulty, recommendatio
   route: CarRoute; selected: boolean; onSelect: () => void; difficulty?: DifficultyReport; recommendation?: RankedRoute;
 }) {
   const primary = bestRouteSummary(route);
+  const trafficCoverage = difficulty?.components.traffic.coverage ?? 0;
   return (
     <article className={`surface route-card ${selected ? "selected-route" : ""}`}>
       <button type="button" className="route-choice" aria-pressed={selected} onClick={onSelect}>
@@ -66,6 +67,8 @@ export function RouteCard({ route, selected, onSelect, difficulty, recommendatio
       {difficulty && <dl className="route-metrics">
         <Metric label="공통 항목 난이도">{difficultyScore(difficulty.comparativeScore)}</Metric>
         <Metric label="기본 데이터 확보율">{Math.floor(difficulty.coverage * 100 + 1e-8)}%</Metric>
+        <Metric label="교통정보 확인 거리">{trafficCoverage === 0 ? "미확인"
+          : trafficCoverage < 0.001 ? "0.1% 미만" : `${Math.floor(trafficCoverage * 1000) / 10}%`}</Metric>
       </dl>}
       {route.summaries.length > 1 && <p className="muted route-group-note">같은 선형을 반환한 옵션을 묶었어요.</p>}
       {route.summaries.filter((summary) => summary !== primary && (summary.distanceMeters !== primary.distanceMeters
