@@ -1,0 +1,170 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { staticMapPixels, staticMapSize, staticRouteViewport, type RoutePaths } from "@/lib/map-geometry";
+import type { CarRoute } from "@/lib/car-routes";
+import { formatCoordinates, type Place } from "@/lib/places";
+import { hotspotProducts, type HotspotGroup, type HotspotProduct } from "@/lib/taas/hotspots";
+import { type FieldId, tmapRequest } from "./place-search";
+import { Button, Icon } from "./ui";
+import { defaultZoom, koreaCenter, MapZoom, placeZoom, VectorMapView } from "./vector-map-view";
+import type { VehicleView } from "./live-drive";
+import { completedPaths } from "@/lib/live-navigation";
+
+type MapProps = {
+  origin: Place | null;
+  destination: Place | null;
+  focused: FieldId;
+  onFocus: (field: FieldId) => void;
+  route?: CarRoute | null;
+  vehicle?: VehicleView | null;
+  followVehicle?: boolean;
+  onMapInteraction?: () => void;
+  hotspots?: HotspotGroup[];
+};
+
+const emptyRoute: RoutePaths = [];
+
+function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapInteraction }: {
+  place: Place | null; paths: RoutePaths; hotspots?: HotspotGroup[]; vehicle?: VehicleView | null;
+  completed: RoutePaths; onMapInteraction?: () => void;
+}) {
+  const viewport = useMemo(() => staticRouteViewport(paths), [paths]);
+  const center = viewport?.center ?? place?.coordinates ?? koreaCenter;
+  const showMarker = Boolean(place && !viewport);
+  const [zoom, setZoom] = useState(viewport?.zoom ?? (place ? placeZoom : defaultZoom));
+  const [retry, setRetry] = useState(0);
+  const [image, setImage] = useState<{ key: string; url: string }>();
+  const [failedKey, setFailedKey] = useState<string>();
+  const key = `${zoom}:${retry}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await tmapRequest({ mode: "map", ...center, zoom, mark: showMarker }, controller.signal);
+        if (!response.ok) throw new Error("Map unavailable");
+        const blob = await response.blob();
+        if (!controller.signal.aborted) {
+          setImage({ key, url: URL.createObjectURL(blob) });
+          setFailedKey(undefined);
+        }
+      } catch {
+        if (!controller.signal.aborted) setFailedKey(key);
+      }
+    }, 150);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [key, center, showMarker, zoom]);
+
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
+
+  const current = image?.key === key ? image : null;
+  const failed = failedKey === key;
+  const lines = useMemo(() => paths.map((path) => path.map((point) => {
+    const { x, y } = staticMapPixels(point, center, zoom);
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" ")), [paths, center, zoom]);
+  const start = paths[0]?.[0];
+  const end = paths.at(-1)?.at(-1);
+  const vehiclePoint = vehicle && staticMapPixels(vehicle.fix, center, zoom);
+  return (
+    <>
+      {current && !failed && <Image unoptimized src={current.url} alt={viewport ? "선택 경로 주변의 TMAP 지도" : place ? `${place.name} 주변의 TMAP 지도` : "대한민국 TMAP 지도"}
+        width={512} height={512} className="static-map-image" />}
+      {current && !failed && lines.length > 0 && <svg className="static-route-layer" role="img"
+        aria-label={hotspots?.length ? "자동차 경로선과 과거 사고다발지역" : "TMAP이 반환한 실제 자동차 경로선"}
+        viewBox={`0 0 ${staticMapSize} ${staticMapSize}`}>
+        {hotspots?.flatMap((group) => group.members).map((zone) => zone.area.map((polygon, index) => {
+          const d = polygon.map((ring) => ring.map((point, vertex) => {
+            const { x, y } = staticMapPixels(point, center, zoom);
+            return `${vertex ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
+          }).join(" ") + " Z").join(" ");
+          const { color } = hotspotProducts[zone.product];
+          return <path key={`${zone.id}:${index}`} d={d} fill={color} fillOpacity=".2" fillRule="evenodd" stroke={color} strokeWidth="2" />;
+        }))}
+        {lines.map((line, index) => <polyline key={index} points={line} fill="none" stroke="#fff" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" />)}
+        {lines.map((line, index) => <polyline key={index} points={line} fill="none" stroke="#00855e" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />)}
+        {completed.map((path, index) => <polyline key={index} points={path.map((point) => {
+          const { x, y } = staticMapPixels(point, center, zoom);
+          return `${x},${y}`;
+        }).join(" ")} fill="none" stroke="#65758a" strokeWidth="5" />)}
+        {[start, end].map((point, index) => {
+          if (!point) return null;
+          const { x, y } = staticMapPixels(point, center, zoom);
+          return <g key={index} transform={`translate(${x} ${y})`}>
+            <circle r="10" fill={index ? "#163853" : "#006445"} stroke="#fff" strokeWidth="2" />
+            <text textAnchor="middle" y="4" fill="#fff" fontSize="11" fontWeight="700">{index ? "B" : "A"}</text>
+          </g>;
+        })}
+        {vehiclePoint && <g transform={`translate(${vehiclePoint.x} ${vehiclePoint.y}) rotate(${vehicle?.fix.heading ?? 0})`} aria-label="GPS 차량 위치">
+          <circle r="12" fill="#123459" stroke="white" strokeWidth="2" />
+          <path d={vehicle?.fix.heading != null ? "M0 -9 L7 7 L0 4 L-7 7 Z" : "M-5 -5 H5 V5 H-5 Z"} fill="white" />
+        </g>}
+      </svg>}
+      {viewport?.clipped && <div className="map-label static-extent">정적 지도 범위를 벗어난 구간이 있어요.</div>}
+      {(!current || failed) && <div className="map-feedback" role="status">{failed ? "TMAP 지도를 불러올 수 없어요." : "TMAP 지도를 불러오는 중…"}
+        {failed && <Button className="map-retry" onClick={() => setRetry((value) => value + 1)}>지도 다시 불러오기</Button>}</div>}
+      <MapZoom onZoom={(direction) => { onMapInteraction?.(); setZoom((current) => Math.max(6, Math.min(19, current + direction))); }} />
+      {onMapInteraction && <p className="map-label static-extent">정적 지도 · 차량 위치만 갱신</p>}
+    </>
+  );
+}
+
+export function TmapMap({ origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, hotspots }: MapProps) {
+  const [state, setState] = useState<{ key: string | null } | null>(null);
+  const [hiddenProducts, setHiddenProducts] = useState<HotspotProduct[]>([]);
+  const markSdkUnavailable = useCallback(() => setState({ key: null }), []);
+  const place = (focused === "origin" ? origin ?? destination : destination ?? origin);
+  const paths = useMemo(() => route ? route.segments.map((segment) => segment.coordinates) : emptyRoute, [route]);
+  const meters = vehicle?.meters;
+  const completed = useMemo(() => route && meters != null ? completedPaths(route, meters) : emptyRoute, [route, meters]);
+  const staticKey = route?.id ?? place?.id ?? "korea";
+  const shownProducts = useMemo(() => [...new Set(hotspots?.flatMap((group) => group.members.map((zone) => zone.product)) ?? [])], [hotspots]);
+  const visibleHotspots = useMemo(() => hotspots?.map((group) => ({
+    ...group, members: group.members.filter((zone) => !hiddenProducts.includes(zone.product)),
+  })).filter((group) => group.members.length), [hotspots, hiddenProducts]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/tmap", { signal: controller.signal }).then(async (response) => {
+      const config = await response.json();
+      if (!controller.signal.aborted) setState({ key: typeof config.browserKey === "string" ? config.browserKey : null });
+    }).catch(() => { if (!controller.signal.aborted) setState({ key: null }); });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <>
+      <section className="map-panel live-map" aria-label="TMAP 지도">
+        {!state ? <div className="map-feedback" role="status">지도 설정을 확인하는 중…</div>
+          : state.key
+            ? <VectorMapView browserKey={state.key} focused={place?.coordinates ?? null}
+              origin={origin?.coordinates ?? null} destination={destination?.coordinates ?? null}
+              routePaths={paths} vehiclePosition={vehicle?.fix} vehicleHeading={vehicle?.fix.heading} followVehicle={followVehicle}
+              completedPaths={completed} onMapInteraction={onMapInteraction} hotspots={visibleHotspots}
+              onUnavailable={markSdkUnavailable} />
+            : <StaticMapView key={staticKey} place={place} paths={paths} completed={completed} vehicle={vehicle}
+              onMapInteraction={onMapInteraction} hotspots={visibleHotspots} />}
+        <div className="live-map-title map-label"><Icon name="map" size={17} />{state && !state.key ? "TMAP 정적 지도" : "TMAP 지도"}</div>
+      </section>
+      {!!shownProducts.length && <fieldset className="map-point-tools">
+        <legend>과거 사고다발지역 표시 유형</legend>
+        {shownProducts.map((product) => <label key={product}>
+          <input type="checkbox" checked={!hiddenProducts.includes(product)} onChange={() =>
+            setHiddenProducts((hidden) => hidden.includes(product) ? hidden.filter((item) => item !== product) : [...hidden, product])} />
+          <span style={{ color: hotspotProducts[product].color }}> ■ {hotspotProducts[product].label} </span>
+        </label>)}
+      </fieldset>}
+      <div className="map-point-tools">
+        {origin && <Button onClick={() => { onMapInteraction?.(); onFocus("origin"); }} aria-pressed={focused === "origin"}>A · 출발지</Button>}
+        {destination && <Button onClick={() => { onMapInteraction?.(); onFocus("destination"); }} aria-pressed={focused === "destination"}>B · 목적지</Button>}
+        {place && <p className="map-caption">선택 지점 · {place.name} · 위도, 경도 {formatCoordinates(place.coordinates)}</p>}
+        {state && !state.key && !route && <p className="map-caption">정적 지도에서는 선택한 지점의 마커를 볼 수 있어요.</p>}
+      </div>
+    </>
+  );
+}

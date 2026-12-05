@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 장소 검색 결과 없음</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html, body { word-break: keep-all; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="w-full max-w-[430px] mx-auto min-h-[884px] bg-light-surface flex flex-col border-x border-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm border-b border-border flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="ghost" type="button" aria-label="뒤로 가기" class="w-touch-target h-touch-target rounded-full text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">출발지 · 목적지 설정</h1>
+      </div>
+
+      <button type="button" class="min-h-touch-target px-gutter-sm text-secondary-text font-label text-label-md inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+        <span data-design-text-token="label-md">지도에서 선택</span>
+      </button>
+    </header>
+
+    <!-- Search Inputs -->
+    <section aria-label="장소 검색 입력" class="px-page-margin py-gutter-md bg-light-surface-container border-b border-border flex flex-col gap-gutter-sm">
+      <div class="min-h-touch-target bg-light-surface border-2 border-light-primary rounded-md px-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">search</span>
+        <input id="empty-search-input" type="search" aria-label="목적지 입력" value="코엑스 동문 99번출구" placeholder="어디로 운전하시나요?" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface focus:ring-0">
+        <button id="clear-search-btn" type="button" aria-label="검색어 초기화" class="w-8 h-8 rounded-full text-secondary-text inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+      <!-- State Switcher -->
+      <div class="bg-light-surface-container border border-border rounded-lg p-gutter-xs grid grid-cols-2 gap-gutter-xs" role="tablist" aria-label="검색 상태 구분">
+        <button type="button" data-search="empty" class="search-tab min-h-[36px] rounded-sm px-gutter-xs font-label text-label-sm bg-light-primary text-light-on-primary">검색 결과 없음</button>
+        <button type="button" data-search="error" class="search-tab min-h-[36px] rounded-sm px-gutter-xs font-label text-label-sm bg-light-surface text-secondary-text">장소 조회 실패</button>
+      </div>
+
+      <!-- EmptyState / ErrorState -->
+      <section aria-label="검색 상태 안내" class="bg-light-surface-container border border-border rounded-lg p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+        <div id="search-state-icon-wrap" class="w-12 h-12 rounded-full bg-light-surface border border-border text-light-primary flex items-center justify-center">
+          <span id="search-state-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">search_off</span>
+        </div>
+        <h2 id="search-state-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">검색 결과가 없어요.</h2>
+        <p id="search-state-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">
+          다른 장소명이나 도로명 주소로 검색해 보세요.
+        </p>
+
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button type="button" class="min-h-touch-target px-gutter-sm bg-light-surface text-light-on-surface border border-border rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs hover:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-md">검색어 수정</span>
+          </button>
+          <button type="button" class="min-h-touch-target px-gutter-sm bg-light-primary text-light-on-primary rounded-md font-label text-label-md inline-flex items-center justify-center gap-gutter-xs hover:bg-deep-navy">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+            <span data-design-text-token="label-md">지도에서 선택</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recent Searches Fallback -->
+      <section aria-label="최근 검색 장소" class="pt-gutter-sm border-t border-border flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">최근 검색 장소</span>
+
+        <button type="button" class="min-h-touch-target px-gutter-sm py-gutter-xs rounded-md flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">history</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">코엑스 동문 주차장</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text truncate">서울 강남구 영동대로 513</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green bg-light-green px-gutter-sm py-gutter-xs rounded-full shrink-0">쉬움</span>
+        </button>
+
+        <button type="button" class="min-h-touch-target px-gutter-sm py-gutter-xs rounded-md flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">history</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">현대백화점 판교점</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text truncate">경기 성남시 분당구 판교역로146번길 20</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-route-blue-container bg-route-blue-container px-gutter-sm py-gutter-xs rounded-full shrink-0">보통</span>
+        </button>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchStates = {
+        empty: {
+          icon: 'search_off',
+          title: '검색 결과가 없어요.',
+          desc: '다른 장소명이나 도로명 주소로 검색해 보세요.'
+        },
+        error: {
+          icon: 'cloud_off',
+          title: '장소 정보를 불러오지 못했어요.',
+          desc: '네트워크 연결을 확인한 후 다시 검색하거나 지도에서 위치를 선택해 주세요.'
+        }
+      };
+
+      const tabs = document.querySelectorAll('.search-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const s = searchStates[tab.getAttribute('data-search')];
+          tabs.forEach((t) => {
+            t.classList.remove('bg-light-primary', 'text-light-on-primary');
+            t.classList.add('bg-light-surface', 'text-secondary-text');
+          });
+          tab.classList.remove('bg-light-surface', 'text-secondary-text');
+          tab.classList.add('bg-light-primary', 'text-light-on-primary');
+          document.getElementById('search-state-icon').textContent = s.icon;
+          document.getElementById('search-state-title').textContent = s.title;
+          document.getElementById('search-state-desc').textContent = s.desc;
+        });
+      });
+
+      document.getElementById('clear-search-btn').addEventListener('click', () => {
+        const input = document.getElementById('empty-search-input');
+        input.value = '';
+        input.focus();
+      });
+    })();
+  </script>
+
+
+</body></html>

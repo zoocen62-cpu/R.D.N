@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="ko" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 야간 경로 상세 및 운전 난이도 분석</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html, body { word-break: keep-all; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="w-full max-w-[430px] mx-auto min-h-[884px] bg-dark-background flex flex-col border-x border-dark-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="bg-dark-surface border-b border-dark-border px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="ghost" type="button" aria-label="뒤로 가기" class="w-touch-target h-touch-target rounded-full text-dark-text-primary inline-flex items-center justify-center hover:bg-dark-surface-elevated">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-text-primary">경로 상세 브리핑</h1>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">서초대로 398 → 코엑스 동문</span>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-recommended-surface text-dark-secondary font-label text-label-md">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+        <span data-design-text-token="label-md">초보운전자 추천</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Section A: Route Summary -->
+      <section aria-label="경로 요약" class="bg-dark-surface border border-dark-border rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">종합 운전 난이도 (0~100점)</span>
+            <div class="flex items-baseline gap-gutter-sm tabular-nums">
+              <span data-design-text-token="display-sm" class="font-display text-display-sm text-dark-text-primary">24점</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-recommended-surface text-dark-secondary font-label text-label-md">
+                <span data-design-text-token="label-md">쉬움</span>
+              </span>
+            </div>
+          </div>
+          <div class="text-right tabular-nums">
+            <div data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-text-primary">32분</div>
+            <div data-design-text-token="body-md" class="font-body text-body-md text-dark-text-secondary">18.4km</div>
+          </div>
+        </div>
+
+        <div class="bg-dark-background rounded-md p-gutter-sm flex items-start gap-gutter-xs border border-dark-border">
+          <span class="material-symbols-outlined text-[16px] text-dark-text-muted mt-0.5 shrink-0" aria-hidden="true">info</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">
+            운전 난이도는 도로 구조와 주행 행동 등을 기반으로 분석한 상대적인 운전 부담 지표이며, 실제 사고 위험이나 안전성을 보장하지 않습니다.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-border">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-primary tabular-nums">데이터 확보율 96%</span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-recommended-surface text-dark-secondary font-label text-label-md">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md">분석 신뢰도 높음 · 확인됨</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Section B: Maneuver Summary -->
+      <section aria-label="주요 주행 요소" class="bg-dark-surface border border-dark-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-text-primary">주요 주행 요소</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm tabular-nums">
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">좌회전</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">3회</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">우회전</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">4회</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">유턴</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">0회</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">연속 회전</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">1회</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">복잡 교차로</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">2곳</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-md p-gutter-sm flex flex-col gap-gutter-xs border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">합류·분기</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-text-primary">2곳</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-border">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">비보호 좌회전 구간</span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-elevated text-dark-text-primary font-label text-label-md border border-dark-border">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+            <span data-design-text-token="label-md">미확인 (0건과 구분)</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Section C: Action Margin -->
+      <section aria-label="행동 준비 여유 Action Margin" class="bg-dark-surface border border-dark-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-text-primary">행동 준비 여유 (Action Margin)</h2>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-recommended-surface text-dark-secondary font-label text-label-md">
+            <span data-design-text-token="label-md">400~800m · 확인됨</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-gutter-xs pt-gutter-xs tabular-nums">
+          <div class="bg-dark-surface-elevated rounded-sm p-gutter-xs text-center border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">200m 미만</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-sm p-gutter-xs text-center border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">200~400m</span>
+          </div>
+          <div class="bg-dark-recommended-surface rounded-sm p-gutter-xs text-center border-2 border-easy-green">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary">400~800m</span>
+          </div>
+          <div class="bg-dark-surface-elevated rounded-sm p-gutter-xs text-center border border-dark-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">800m 이상</span>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted bg-dark-background rounded-md p-gutter-sm border border-dark-border">
+          Action Margin은 실제 안전거리, 차선 변경 가능 거리 또는 실제 차선 변경 가능 여부를 의미하지 않습니다.
+        </p>
+      </section>
+
+      <!-- Section D: Difficulty Breakdown (6 Items) -->
+      <section aria-label="세부 난이도 분석" class="bg-dark-surface border border-dark-border rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-text-primary">세부 난이도 분석</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary">낮을수록 부담 적음</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">회전 부담</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">18점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[18%]"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">연속 회전 및 행동 준비 여유</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">22점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[22%]"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">교차로 복잡도</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">28점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[28%]"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">도로 구조</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">20점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[20%]"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">합류 및 분기</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">30점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[30%]"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary">교통 혼잡도</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">26점 · 쉬움 · 확인됨</span>
+            </div>
+            <div class="w-full h-2 bg-dark-background rounded-full overflow-hidden">
+              <div class="h-full bg-easy-green rounded-full w-[26%]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section F & G: Reference Info & Data Analysis Status -->
+      <section aria-label="주행 참고 정보 및 데이터 분석 상태" class="bg-dark-surface border border-dark-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-text-primary">주행 참고 및 데이터 상태</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-secondary tabular-nums">확보율 96%</span>
+        </div>
+
+        <div class="flex items-center justify-between py-gutter-xs border-b border-dark-border">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-primary">사고다발지역 · 경로 내 1곳 통과</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-dark-recommended-surface text-dark-secondary px-gutter-sm py-gutter-xs rounded-full">확인됨</span>
+        </div>
+
+        <div class="flex items-center justify-between py-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-primary">기상정보 · 최신 기상 데이터 확인 대기</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-dark-warning-surface text-warning-amber px-gutter-sm py-gutter-xs rounded-full">갱신 필요</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom CTA -->
+    <footer class="bg-dark-surface border-t border-dark-border px-page-margin py-gutter-md">
+      <button data-component-id="button-primary-green" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-touch-target px-gutter-lg bg-easy-green-accessible text-dark-text-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-easy-green">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">navigation</span>
+        <span data-design-text-token="label-lg">이 경로로 주행 시작</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

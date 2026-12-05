@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — Tablet Portrait 메인 지도 (768×1024)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html, body { word-break: keep-all; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="relative w-full max-w-[768px] mx-auto min-h-[1024px] bg-map-canvas flex flex-col justify-between overflow-hidden border-x border-border">
+
+    <!-- Wide Tablet Map Area -->
+    <div id="tmap-container" aria-label="태블릿 세로 메인 지도" class="absolute inset-0 bg-map-canvas overflow-hidden">
+      <svg viewBox="0 0 768 1024" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="768" height="1024" fill="#EEF2F6"></rect>
+        <path d="M0 120 Q260 165 520 105 T768 140 L768 195 Q520 160 260 220 T0 175 Z" fill="#DBEAFE"></path>
+        <rect x="70" y="250" width="130" height="90" rx="12" fill="#DCFCE7"></rect>
+        <rect x="520" y="380" width="160" height="110" rx="12" fill="#DCFCE7"></rect>
+        <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round">
+          <line x1="0" y1="330" x2="768" y2="315"></line>
+          <line x1="0" y1="540" x2="768" y2="530"></line>
+          <line x1="280" y1="0" x2="295" y2="1024"></line>
+          <line x1="560" y1="0" x2="570" y2="1024"></line>
+        </g>
+        <path d="M-10 215 Q380 245 780 205" fill="none" stroke="#FDE68A" stroke-width="12"></path>
+        <text x="340" y="302" fill="#505F76" font-size="13" font-weight="600" font-family="Noto Sans KR, sans-serif">테헤란로</text>
+        <text x="310" y="450" fill="#505F76" font-size="13" font-weight="600" font-family="Noto Sans KR, sans-serif">강남대로</text>
+        <g transform="translate(287, 323)">
+          <path d="M0 -34 L-17 0 L17 0 Z" fill="#3478F6" fill-opacity="0.2"></path>
+          <circle cx="0" cy="0" r="24" fill="#3478F6" fill-opacity="0.14"></circle>
+          <circle cx="0" cy="0" r="10" fill="#14263D" stroke="#FFFFFF" stroke-width="3.5"></circle>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top Compact Brand Header & Settings -->
+    <header class="relative z-10 px-gutter-lg pt-gutter-lg flex items-start justify-between gap-gutter-md">
+      <div class="bg-light-surface border border-border rounded-lg px-gutter-md py-gutter-sm shadow-sm flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center relative shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">navigation</span>
+          <span class="w-2 h-2 rounded-full bg-easy-green absolute -top-0.5 -right-0.5 border border-light-surface" aria-hidden="true"></span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">R.D.N</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">rookie Driver Navigation</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">빠른 길보다, 운전하기 편한 길.</span>
+        </div>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="운전자 맞춤 설정" class="w-touch-target h-touch-target bg-light-surface text-light-primary border border-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-light-surface-container">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tune</span>
+      </button>
+    </header>
+
+    <!-- Bottom Area: Floating Search Panel (Constrained Width) + Floating Map Controls -->
+    <div class="relative z-20 px-gutter-lg pb-gutter-lg mt-auto flex items-end justify-between gap-gutter-lg">
+      <!-- Floating Search Panel (Not stretched full 768px width) -->
+      <section aria-label="목적지 검색 패널" class="w-full max-w-[440px] bg-light-surface border border-border rounded-xl p-gutter-md shadow-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs bg-light-surface-container rounded-md border border-border">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-route-blue shrink-0" aria-hidden="true">trip_origin</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">출발: 현재 위치 (서초구 서초대로 398)</span>
+          </div>
+          <button type="button" class="px-gutter-sm py-gutter-xs text-on-route-blue-container font-label text-label-md shrink-0 hover:underline">
+            <span data-design-text-token="label-md">변경</span>
+          </button>
+        </div>
+
+        <form role="search" class="min-h-touch-target bg-light-surface-container border border-border rounded-md px-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">search</span>
+          <input type="search" aria-label="목적지 검색" placeholder="어디로 운전하시나요?" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface placeholder:text-neutral-text-muted focus:ring-0">
+        </form>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">최근 검색 장소</span>
+          <button type="button" class="min-h-touch-target px-gutter-sm py-gutter-xs rounded-md flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">history</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">코엑스 동문 주차장</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text truncate">서울 강남구 영동대로 513</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green bg-light-green px-gutter-sm py-gutter-xs rounded-full shrink-0">쉬움</span>
+          </button>
+        </div>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full min-h-touch-target px-gutter-lg bg-light-primary text-light-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-deep-navy">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
+          <span data-design-text-token="label-lg">편한 길 찾기</span>
+        </button>
+      </section>
+
+      <!-- Map Controls -->
+      <div class="flex flex-col gap-gutter-sm shrink-0">
+        <div class="bg-light-surface border border-border rounded-full shadow-sm flex flex-col overflow-hidden">
+          <button type="button" aria-label="지도 확대" class="w-touch-target h-touch-target text-light-on-surface inline-flex items-center justify-center border-b border-border hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+          </button>
+          <button type="button" aria-label="지도 축소" class="w-touch-target h-touch-target text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">remove</span>
+          </button>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="현재 위치 복귀" class="w-touch-target h-touch-target bg-light-surface text-light-primary border border-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="ko" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 야간 비보호 좌회전 별도 안내</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html, body { word-break: keep-all; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="relative w-full max-w-[430px] mx-auto min-h-[884px] bg-dark-map-canvas flex flex-col justify-between overflow-hidden border-x border-dark-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Zone A + Zone B: Unprotected Left Turn Guidance (Dark Mode) -->
+    <header class="relative z-20 px-page-margin pt-gutter-md flex flex-col gap-gutter-sm">
+      <div class="bg-dark-surface text-dark-text-primary rounded-xl p-gutter-md border border-dark-border shadow-md flex items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-lg bg-dark-background border-2 border-dashed border-warning-amber flex flex-col items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[34px] text-warning-amber" aria-hidden="true">turn_left</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-warning-amber leading-none">비보호</span>
+        </div>
+
+        <div class="flex flex-col min-w-0">
+          <div data-design-text-token="nav-distance" class="font-nav text-nav-distance text-dark-text-primary tabular-nums leading-none">220m</div>
+          <div data-design-text-token="nav-maneuver" class="font-nav text-nav-maneuver text-dark-text-primary mt-gutter-xs text-balance">전방 교차로에서 비보호 좌회전</div>
+          <div data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary mt-gutter-xs">영동대로 → 봉은사로 방면</div>
+        </div>
+      </div>
+
+      <!-- Zone B: Early Preparation Banner (No signal color or turn-permission claim) -->
+      <div role="status" class="bg-dark-warning-surface border border-warning-amber text-dark-text-primary rounded-xl px-gutter-md py-gutter-sm shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-warning-amber" aria-hidden="true">warning</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-text-primary">신호와 주변 교통 상황을 확인하세요</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md bg-dark-surface text-warning-amber border border-warning-amber px-gutter-sm py-gutter-xs rounded-full shrink-0">구간 확인됨</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">
+          검증된 비보호 좌회전 구간입니다. 현재 신호 상태는 표시되지 않으니 직접 확인 후 진입하세요.
+        </p>
+      </div>
+    </header>
+
+    <!-- Zone C: Navigation Map -->
+    <div id="tmap-container" aria-label="야간 비보호 좌회전 지도" class="absolute inset-0 bg-dark-map-canvas overflow-hidden">
+      <svg viewBox="0 0 390 844" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="390" height="844" fill="#0E1B2E"></rect>
+        <g stroke="#23364F" stroke-width="14" stroke-linecap="round">
+          <line x1="0" y1="360" x2="390" y2="360"></line>
+          <line x1="0" y1="540" x2="390" y2="540"></line>
+          <line x1="195" y1="0" x2="195" y2="844"></line>
+        </g>
+        <line x1="195" y1="844" x2="195" y2="540" stroke="#304258" stroke-width="11" stroke-linecap="round"></line>
+        <path d="M195 540 L195 360 L20 360" fill="none" stroke="#0B1728" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M195 540 L195 360 L20 360" fill="none" stroke="#16A36A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="195" cy="360" r="20" fill="#F59E0B" fill-opacity="0.22" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 3"></circle>
+        <g transform="translate(195, 540)">
+          <circle cx="0" cy="0" r="18" fill="#1C3048" stroke="#E2E8F0" stroke-width="3.5"></circle>
+          <path d="M0 -8 L7 6 L0 3 L-7 6 Z" fill="#E2E8F0"></path>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Zone D: Speed & Controls -->
+    <div class="relative z-10 px-page-margin mt-auto mb-gutter-md flex items-end justify-between">
+      <div class="flex items-end gap-gutter-sm">
+        <div class="bg-dark-surface-elevated border border-dark-border rounded-lg px-gutter-md py-gutter-sm shadow-sm flex flex-col items-center tabular-nums">
+          <span data-design-text-token="display-sm" class="font-display text-display-sm text-dark-text-primary leading-none">28</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-text-secondary mt-gutter-xs">km/h</span>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-dark-surface-elevated border-4 border-critical-red shadow-sm flex items-center justify-center tabular-nums" aria-label="제한속도 50km/h 확인됨">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-text-primary">50</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="지도 방향 변경" class="w-touch-target h-touch-target bg-dark-surface-elevated text-dark-text-primary border border-dark-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-dark-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="현재 위치 복귀" class="w-touch-target h-touch-target bg-dark-surface-elevated text-dark-text-primary border border-dark-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-dark-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Zone E: Navigation Status Bar -->
+    <footer aria-label="주행 상태 바" class="relative z-20 bg-dark-surface border-t border-dark-border rounded-t-xl px-page-margin py-gutter-md shadow-lg flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col tabular-nums">
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-text-primary">오후 2:43 도착</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-dark-text-secondary">6분 남음 · 3.2km</span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="음성 안내 끄기" class="w-touch-target h-touch-target bg-dark-surface-elevated text-dark-text-primary border border-dark-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-dark-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">volume_up</span>
+        </button>
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="min-h-touch-target px-gutter-md bg-dark-critical-surface text-dark-text-primary border border-critical-red rounded-md font-label text-label-lg inline-flex items-center justify-center hover:bg-critical-red">
+          <span data-design-text-token="label-lg">주행 종료</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

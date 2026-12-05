@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R.D.N — Desktop 경로 비교 및 추천 Split View (Step 09 고도화)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html, body { word-break: keep-all; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="w-full min-h-[1024px] bg-light-background flex flex-col lg:flex-row overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Split Panel: Search, Tradeoff Summary & Route Comparison -->
+    <aside aria-label="경로 검색 및 분석 패널" class="w-full lg:w-[440px] shrink-0 bg-light-surface border-r border-border flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <header class="px-gutter-lg py-gutter-md border-b border-border flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center relative shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">navigation</span>
+              <span class="w-2 h-2 rounded-full bg-easy-green absolute -top-0.5 -right-0.5 border border-light-surface" aria-hidden="true"></span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex items-baseline gap-gutter-xs">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface leading-tight tracking-tight">R.D.N</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">rookie Driver Navigation</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">빠른 길보다, 운전하기 편한 길.</span>
+            </div>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="운전자 맞춤 설정" class="w-touch-target h-touch-target bg-light-surface text-light-primary border border-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </button>
+        </header>
+
+        <!-- Origin / Destination Inputs -->
+        <section aria-label="출발지 및 목적지" class="px-gutter-lg py-gutter-sm bg-light-surface-container border-b border-border flex flex-col gap-gutter-xs">
+          <div class="min-h-touch-target bg-light-surface border border-border rounded-md px-gutter-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-route-blue shrink-0" aria-hidden="true">trip_origin</span>
+            <input type="text" aria-label="출발지" value="현재 위치 · 서울 서초구 서초대로 398" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface focus:ring-0">
+          </div>
+          <div class="min-h-touch-target bg-light-surface border-2 border-light-primary rounded-md px-gutter-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-easy-green shrink-0" aria-hidden="true">location_on</span>
+            <input type="search" aria-label="목적지" value="코엑스 동문 주차장 (서울 강남구 영동대로 513)" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface focus:ring-0">
+          </div>
+        </section>
+
+        <!-- Step 03 Tradeoff Highlight Banner -->
+        <div class="mx-gutter-lg mt-gutter-md bg-light-green border border-easy-green rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-on-light-green shrink-0" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">5분 더 걸리지만, 운전 난이도는 48점 낮아요.</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green tabular-nums shrink-0">24 vs 72점</span>
+        </div>
+
+        <!-- Route Comparison Cards -->
+        <section aria-label="경로 후보 비교" class="px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">경로 비교 및 추천</h1>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">3개 후보 비교</span>
+          </div>
+
+          <!-- R.D.N Recommended -->
+          <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" data-route="easy" class="route-card bg-light-surface border-2 border-easy-green rounded-lg p-gutter-md flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-state-change">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                <span data-design-text-token="label-md">초보운전자 추천</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text tabular-nums">확보율 96% · 확인됨</span>
+            </header>
+
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-sm tabular-nums">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">32분</h2>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">18.4km</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-light-green tabular-nums">운전 난이도 24점 · 쉬움</span>
+            </div>
+
+            <ul class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-border">
+              <li class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-easy-green" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">연속 회전 부담이 적어요.</span>
+              </li>
+              <li class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-easy-green" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">복잡한 교차로가 상대적으로 적어요.</span>
+              </li>
+              <li class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-easy-green" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">합류 및 분기 준비 여유(400~800m)가 충분해요.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- B. Standard Route -->
+          <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" data-route="standard" class="route-card bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change hover:bg-light-surface-container">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-route-blue-container text-on-route-blue-container font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-route-blue inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">일반 추천</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text tabular-nums">확보율 92% · 확인됨</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-sm tabular-nums">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">29분</h2>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">17.8km</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-route-blue-container tabular-nums">운전 난이도 48점 · 보통</span>
+            </div>
+          </div>
+
+          <!-- C. Fastest Route -->
+          <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" data-route="fastest" class="route-card bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change hover:bg-light-surface-container">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-secondary-text inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">최소시간</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-warning-container bg-warning-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">확보율 84% · 일부 확인됨</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-sm tabular-nums">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">27분</h2>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">16.9km</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-error-container tabular-nums">운전 난이도 72점 · 어려움</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Sticky Actions -->
+      <footer class="px-gutter-lg py-gutter-md border-t border-border bg-light-surface grid grid-cols-5 gap-gutter-sm">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="col-span-2 min-h-touch-target px-gutter-sm bg-light-surface text-light-on-surface border border-border rounded-md font-label text-label-lg inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span data-design-text-token="label-lg">경로 상세 보기</span>
+        </button>
+
+        <button data-component-id="button-primary-green" data-component-type="button" data-component-variant="primary" type="button" class="col-span-3 min-h-touch-target px-gutter-md bg-easy-green-accessible text-on-easy-green-accessible rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs hover:bg-on-light-green">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">navigation</span>
+          <span data-design-text-token="label-lg">이 경로로 주행 시작</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Right Large Map Area (TMAP SDK Container) -->
+    <main class="relative flex-1 min-h-[500px] lg:min-h-[1024px] bg-map-canvas overflow-hidden" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div id="tmap-container" aria-label="PC 대형 경로 비교 지도" class="absolute inset-0 bg-map-canvas">
+        <svg viewBox="0 0 1000 900" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="1000" height="900" fill="#EEF2F6"></rect>
+          <path d="M0 140 Q320 190 620 120 T1000 160 L1000 225 Q620 185 320 255 T0 205 Z" fill="#DBEAFE"></path>
+          <rect x="110" y="290" width="160" height="120" rx="16" fill="#DCFCE7"></rect>
+          <rect x="680" y="540" width="190" height="140" rx="16" fill="#DCFCE7"></rect>
+          <g stroke="#FFFFFF" stroke-width="12" stroke-linecap="round">
+            <line x1="0" y1="360" x2="1000" y2="340"></line>
+            <line x1="0" y1="520" x2="1000" y2="500"></line>
+            <line x1="0" y1="680" x2="1000" y2="670"></line>
+            <line x1="220" y1="0" x2="240" y2="900"></line>
+            <line x1="520" y1="0" x2="530" y2="900"></line>
+            <line x1="780" y1="0" x2="790" y2="900"></line>
+          </g>
+          <path d="M-10 260 Q480 290 1010 245" fill="none" stroke="#FDE68A" stroke-width="14"></path>
+
+          <path id="poly-fastest" d="M235 675 L380 675 L420 515 L530 515 L782 345" fill="none" stroke="#64748B" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"></path>
+          <path id="poly-standard" d="M235 675 L235 520 L530 510 L782 345" fill="none" stroke="#3478F6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"></path>
+          <path d="M235 675 L525 670 L530 350 L782 345" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path id="poly-easy" d="M235 675 L525 670 L530 350 L782 345" fill="none" stroke="#16A36A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+
+          <circle cx="235" cy="675" r="11" fill="#14263D" stroke="#FFFFFF" stroke-width="4"></circle>
+          <circle cx="782" cy="345" r="12" fill="#16A36A" stroke="#FFFFFF" stroke-width="4"></circle>
+          <text x="550" y="330" fill="#505F76" font-size="14" font-weight="600" font-family="Noto Sans KR, sans-serif">테헤란로</text>
+          <text x="255" y="450" fill="#505F76" font-size="14" font-weight="600" font-family="Noto Sans KR, sans-serif">강남대로</text>
+          <text x="798" y="430" fill="#505F76" font-size="14" font-weight="600" font-family="Noto Sans KR, sans-serif">영동대로</text>
+        </svg>
+      </div>
+
+      <!-- Top Left Floating Route Legend -->
+      <div class="absolute top-gutter-lg left-gutter-lg bg-light-surface border border-border rounded-lg px-gutter-md py-gutter-sm shadow-sm flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-3 h-3 rounded-full bg-easy-green inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">초보운전자 추천 (24점)</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-3 h-3 rounded-full bg-route-blue inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">일반 추천 (48점)</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-3 h-3 rounded-full bg-secondary-text inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">최소시간 (72점)</span>
+        </div>
+      </div>
+
+      <!-- Bottom Right Floating Map Controls -->
+      <div class="absolute bottom-gutter-lg right-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="bg-light-surface border border-border rounded-full shadow-sm flex flex-col overflow-hidden">
+          <button type="button" aria-label="지도 확대" class="w-touch-target h-touch-target text-light-on-surface inline-flex items-center justify-center border-b border-border hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+          </button>
+          <button type="button" aria-label="지도 축소" class="w-touch-target h-touch-target text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">remove</span>
+          </button>
+        </div>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="현재 위치로 지도 중심 복귀" class="w-touch-target h-touch-target bg-light-surface text-light-primary border border-border rounded-full inline-flex items-center justify-center shadow-sm hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var cards = document.querySelectorAll('.route-card');
+      var meta = {
+        easy: { border: 'border-easy-green', poly: 'poly-easy' },
+        standard: { border: 'border-route-blue', poly: 'poly-standard' },
+        fastest: { border: 'border-light-primary', poly: 'poly-fastest' }
+      };
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          var key = card.getAttribute('data-route');
+          cards.forEach(function (c) {
+            c.classList.remove('border-2', 'border-easy-green', 'border-route-blue', 'border-light-primary');
+            c.classList.add('border', 'border-border');
+          });
+          card.classList.remove('border', 'border-border');
+          card.classList.add('border-2', meta[key].border);
+          ['poly-easy', 'poly-standard', 'poly-fastest'].forEach(function (id) {
+            var p = document.getElementById(id);
+            if (!p) return;
+            p.setAttribute('opacity', id === meta[key].poly ? '1' : '0.4');
+            p.setAttribute('stroke-width', id === meta[key].poly ? '9' : '5');
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

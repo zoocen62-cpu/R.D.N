@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 운전자 맞춤 설정 (Step 05 고도화)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    html, body {
+      word-break: keep-all;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="w-full max-w-[430px] mx-auto min-h-[884px] bg-light-background flex flex-col border-x border-border relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-border px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <button data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="ghost" type="button" aria-label="이전 화면으로 이동" class="w-touch-target h-touch-target rounded-full text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">운전자 맞춤 설정</h1>
+        </div>
+      </div>
+
+      <span data-component-id="badge-dot-brand" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-border text-light-on-surface font-label text-label-md shrink-0">
+        <span class="w-2 h-2 rounded-full bg-easy-green" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">R.D.N</span>
+      </span>
+    </header>
+
+    <!-- Main Scrollable Settings Content -->
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Intro & Parked-State Notice -->
+      <section aria-label="설정 안내" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">나에게 더 편한 주행 환경을 설정해 보세요.</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">출발 전 또는 정차 상태에서 천천히 확인하고 설정할 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="bg-light-surface-container rounded-md px-gutter-sm py-gutter-sm flex items-start gap-gutter-sm border border-border">
+          <span class="material-symbols-outlined text-[18px] text-neutral-text-muted shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">
+            운전자 설정은 개인 주행 선호를 기록하며, 실제 경로 추천은 도로 데이터 확보 상태(확인됨·일부 확인됨·미확인)에 따라 반영됩니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section A: 운전 성향 프리셋 (DrivingProfileSelector) -->
+      <section aria-label="운전 성향 프리셋" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">운전 성향 프리셋</h2>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md">적용 가능</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+          운전 경험과 주행 선호에 맞춰 기본 안내 기준을 선택하세요.
+        </p>
+
+        <div id="preset-list" role="radiogroup" aria-label="운전 성향 프리셋 선택" class="grid grid-cols-1 gap-gutter-sm">
+          <!-- Preset 1 (Selected) -->
+          <button type="button" role="radio" aria-checked="true" data-preset="novice" class="preset-card min-h-touch-target p-gutter-md rounded-md border-2 border-easy-green bg-light-green text-left flex items-center justify-between gap-gutter-sm transition-colors duration-state-change">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[22px] text-on-light-green shrink-0 mt-0.5" aria-hidden="true">school</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-light-green">초보운전자 · 면허 1년 미만</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-light-green">복잡한 교차로·연속 회전 회피를 최우선으로 반영</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="preset-check material-symbols-outlined text-[22px] text-on-light-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm" class="preset-status-text font-label text-label-sm text-on-light-green">선택됨</span>
+            </div>
+          </button>
+
+          <!-- Preset 2 -->
+          <button type="button" role="radio" aria-checked="false" data-preset="returning" class="preset-card min-h-touch-target p-gutter-md rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container transition-colors duration-state-change">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">directions_car</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">장롱면허 · 주행 재개</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">합류·분기 조기 안내와 충분한 Action Margin 확보</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="preset-check material-symbols-outlined text-[22px] text-light-outline" aria-hidden="true">radio_button_unchecked</span>
+              <span data-design-text-token="label-sm" class="preset-status-text font-label text-label-sm text-secondary-text">선택 안 됨</span>
+            </div>
+          </button>
+
+          <!-- Preset 3 -->
+          <button type="button" role="radio" aria-checked="false" data-preset="city" class="preset-card min-h-touch-target p-gutter-md rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container transition-colors duration-state-change">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">location_city</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">도심 주행 부담 완화</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">소요시간과 운전 난이도의 균형 경로 우선</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+              <span class="preset-check material-symbols-outlined text-[22px] text-light-outline" aria-hidden="true">radio_button_unchecked</span>
+              <span data-design-text-token="label-sm" class="preset-status-text font-label text-label-sm text-secondary-text">선택 안 됨</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section B: 경로 추천 선호 (RoutePreferenceControl) -->
+      <section aria-label="경로 추천 선호" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">경로 추천 선호</h2>
+          <span data-component-id="badge-unverified" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-md">선호 기준</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+          운전 부담과 예상 소요시간 중 어떤 기준을 더 우선할지 선택합니다.
+        </p>
+
+        <div id="route-pref-list" role="radiogroup" aria-label="경로 추천 우선순위" class="flex flex-col gap-gutter-sm">
+          <button type="button" role="radio" aria-checked="true" data-route-pref="ease" class="route-pref-card min-h-touch-target p-gutter-sm rounded-md border-2 border-easy-green bg-light-green text-left flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-light-green shrink-0" aria-hidden="true">verified</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-light-green">운전 부담 최소화 우선</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-light-green">시간이 조금 더 걸려도 편한 경로 우선 · 적용 가능</span>
+              </div>
+            </div>
+            <span class="route-pref-icon material-symbols-outlined text-[20px] text-on-light-green shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" disabled aria-disabled="true" data-route-pref="balanced" class="min-h-touch-target p-gutter-sm rounded-md border border-border bg-light-surface-container text-left flex items-center justify-between gap-gutter-sm cursor-not-allowed">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-neutral-text-muted shrink-0" aria-hidden="true">balance</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">운전 부담과 소요시간 균형</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">준비 중 · 경로 비교 화면에서 직접 비교 가능</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">준비 중</span>
+            </span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" disabled aria-disabled="true" data-route-pref="time" class="min-h-touch-target p-gutter-sm rounded-md border border-border bg-light-surface-container text-left flex items-center justify-between gap-gutter-sm cursor-not-allowed">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-neutral-text-muted shrink-0" aria-hidden="true">schedule</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">소요시간 우선</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">준비 중 · 경로 비교 화면에서 최소시간 경로 선택 가능</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">준비 중</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Existing R.D.N Difficulty Criteria Reference -->
+        <div class="bg-light-surface-container rounded-md p-gutter-sm border border-border flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">R.D.N 운전 난이도 공통 기준 (고정)</span>
+          <div class="grid grid-cols-3 gap-gutter-xs text-center tabular-nums">
+            <div class="rounded-sm bg-light-green px-gutter-xs py-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-light-green block">35점 미만 · 쉬움</span>
+            </div>
+            <div class="rounded-sm bg-route-blue-container px-gutter-xs py-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-route-blue-container block">35~64점 · 보통</span>
+            </div>
+            <div class="rounded-sm bg-error-container px-gutter-xs py-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-error-container block">65점 이상 · 어려움</span>
+            </div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">
+            개인화 설정과 관계없이 경로 난이도 등급 기준은 동일하게 유지됩니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section C: 부담되는 주행 요소 (DrivingBurdenOption) -->
+      <section aria-label="부담되는 주행 요소" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">부담되는 주행 요소</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+            상대적으로 부담을 느끼는 구간을 선택하면 경로 분석 및 사전 안내에 참고합니다.
+          </p>
+        </div>
+
+        <div class="flex flex-col divide-y divide-border">
+          <!-- Existing Supported Item 1 -->
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">alt_route</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">복잡한 교차로 우선 회피</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-sm">적용 가능</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">5지 이상 교차로 및 다중 분기 구간 최소화</span>
+              </div>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+
+          <!-- Item 2: Data-verified -->
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">turn_left</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">비보호 좌회전</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">데이터 확보 시 적용</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">확인된 구간 접근 시 별도 주의 안내 제공</span>
+              </div>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+
+          <!-- Item 3: Merge -->
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">merge</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">합류 구간 및 정체 합류</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">데이터 확보 시 적용</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">검증된 교통정보 기반 합류 사전 안내 우선</span>
+              </div>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+        </div>
+
+        <!-- Expandable Future Driving Burden Items -->
+        <details class="border-t border-border pt-gutter-sm">
+          <summary class="min-h-touch-target flex items-center justify-between cursor-pointer list-none font-label text-label-md text-light-primary">
+            <span data-design-text-token="label-md">확장 예정 주행 요소 6종 보기 (좌회전·유턴·연속 회전 등)</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="pt-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="p-gutter-sm rounded-md bg-light-surface-container flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-neutral-text-muted" aria-hidden="true">turn_slight_left</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">좌회전 · 유턴 · 연속 회전</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-neutral-text-muted shrink-0">준비 중</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-neutral-text-muted" aria-hidden="true">call_split</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">분기 구간 · 교통 혼잡 · 여유 제한 구간</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-neutral-text-muted shrink-0">준비 중</span>
+            </div>
+          </div>
+        </details>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+          선택한 요소가 포함된 경로를 완전히 제외하지 않으며, 가용 도로와 데이터 확보 여부에 따라 추천 결과가 달라질 수 있습니다.
+        </p>
+      </section>
+
+      <!-- Section D: 행동 준비 여유(Action Margin) (ActionMarginPreference) -->
+      <section aria-label="행동 준비 여유 설정" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">행동 준비 여유 (Action Margin)</h2>
+          <span data-component-id="badge-success-margin" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md">적용 가능</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+          회전·합류·분기 등 다음 주행 행동을 준비할 수 있는 거리와 시간의 여유 기준입니다.
+        </p>
+
+        <div id="margin-grid" role="radiogroup" aria-label="Action Margin 선호 거리 구간" class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" role="radio" aria-checked="false" data-margin="under200" class="margin-btn min-h-touch-target p-gutter-sm rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-xs hover:bg-light-surface-container">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">200m 미만</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">짧은 준비 여유</span>
+            </div>
+            <span class="margin-icon material-symbols-outlined text-[18px] text-light-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-margin="200to400" class="margin-btn min-h-touch-target p-gutter-sm rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-xs hover:bg-light-surface-container">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">200~400m 미만</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">보통 준비 여유</span>
+            </div>
+            <span class="margin-icon material-symbols-outlined text-[18px] text-light-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="true" data-margin="400to800" class="margin-btn min-h-touch-target p-gutter-sm rounded-md border-2 border-easy-green bg-light-green text-left flex items-center justify-between gap-gutter-xs">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green tabular-nums">400~800m 미만</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-light-green">권장 · 충분한 여유</span>
+            </div>
+            <span class="margin-icon material-symbols-outlined text-[18px] text-on-light-green shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-margin="over800" class="margin-btn min-h-touch-target p-gutter-sm rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-xs hover:bg-light-surface-container">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">800m 이상</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">매우 일찍 안내</span>
+            </div>
+            <span class="margin-icon material-symbols-outlined text-[18px] text-light-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+        </div>
+
+        <div class="bg-light-surface-container rounded-md px-gutter-sm py-gutter-sm border border-border">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-neutral-text-muted">
+            Action Margin은 실제 안전거리나 차선 변경 가능 여부를 의미하지 않으며, 도로 구조에 따라 선호 거리가 항상 확보되지 않을 수 있습니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section E: 조기 주행 안내 설정 (GuidancePreferenceToggle) -->
+      <section aria-label="조기 주행 안내 설정" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">조기 주행 안내</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+            일반 방향 안내와 중요 시스템 안내는 항상 유지되며, 아래 특화 조기 안내를 설정할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="flex flex-col divide-y divide-border">
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">traffic</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">정체구간 합류 조기 안내</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-sm">적용 가능</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">검증된 교통정보 기반 사전 배너 표시</span>
+              </div>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex items-start gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">warning</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">비보호 좌회전 별도 안내</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-sm">적용 가능</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">일반 좌회전과 구분된 사전 주의 안내</span>
+              </div>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+        </div>
+
+        <details class="border-t border-border pt-gutter-sm">
+          <summary class="min-h-touch-target flex items-center justify-between cursor-pointer list-none font-label text-label-md text-light-primary">
+            <span data-design-text-token="label-md">개별 조기 안내 확장 항목 5종 보기</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="pt-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="p-gutter-sm rounded-md bg-light-surface-container flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">연속 회전 · Action Margin 기반 준비 안내</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-neutral-text-muted shrink-0">준비 중</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-surface-container flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">일반 합류 · 도로 분기 · 복잡한 교차로 사전 안내</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-neutral-text-muted shrink-0">준비 중</span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Section F: 음성 안내 설정 (VoiceGuidanceSettings) -->
+      <section aria-label="음성 안내 설정" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">음성 안내</h2>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">volume_up</span>
+            <span data-design-text-token="label-md">주행 화면 연동</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col divide-y divide-border">
+          <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">음성 안내 사용</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">실시간 주행 화면의 음소거 버튼과 연동됩니다</span>
+            </div>
+            <input type="checkbox" checked class="setting-toggle w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green shrink-0">
+          </label>
+
+          <div class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">조기 준비 음성 · 음량 조절</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">세부 음성 채널 및 음량 단계 설정</span>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm shrink-0">준비 중</span>
+          </div>
+
+          <div class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">음성 안내 테스트</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">음성 엔진 연결 확인 후 제공 예정</span>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-sm shrink-0">현재 지원하지 않음</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section G: 화면 표시 환경 (AppearanceModeSelector) -->
+      <section aria-label="화면 표시 환경" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">화면 표시 환경</h2>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">적용 가능</span>
+          </span>
+        </div>
+
+        <div id="appearance-grid" role="radiogroup" aria-label="화면 표시 모드 선택" class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" role="radio" aria-checked="true" data-mode="day" class="mode-btn min-h-touch-target px-gutter-sm py-gutter-sm rounded-md border-2 border-easy-green bg-light-green flex flex-col items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px] text-on-light-green" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">주간 모드</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-mode="night" class="mode-btn min-h-touch-target px-gutter-sm py-gutter-sm rounded-md border border-border bg-light-surface flex flex-col items-center justify-center gap-gutter-xs hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">dark_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">야간 모드</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-mode="system" class="mode-btn min-h-touch-target px-gutter-sm py-gutter-sm rounded-md border border-border bg-light-surface flex flex-col items-center justify-center gap-gutter-xs hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px] text-secondary-text" aria-hidden="true">contrast</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">시스템 설정</span>
+          </button>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+          야간 모드는 Deep Navy 기반 화면을 제공하며, 시스템 자동 전환은 지원 환경에 따라 준비 중입니다.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Section H: 설정 저장 및 기본값 복원 -->
+    <footer class="bg-light-surface border-t border-border px-page-margin py-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div id="save-status-indicator" class="inline-flex items-center gap-gutter-xs text-neutral-text-muted">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">현재 설정이 저장되어 있습니다</span>
+        </div>
+        <button id="open-reset-dialog" type="button" class="min-h-touch-target px-gutter-sm text-secondary-text font-label text-label-md hover:text-light-on-surface inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">기본 설정으로 복원</span>
+        </button>
+      </div>
+
+      <button id="save-settings-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-touch-target px-gutter-lg bg-light-primary text-light-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change hover:bg-deep-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-route-blue">
+        <span data-design-text-token="label-lg">설정 저장</span>
+      </button>
+    </footer>
+
+    <!-- Toast Message -->
+    <div id="settings-toast" role="status" aria-live="polite" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 max-w-[358px] w-full bg-deep-navy text-light-on-primary px-gutter-md py-gutter-sm rounded-md shadow-md flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-[20px] text-easy-green shrink-0" aria-hidden="true">check_circle</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md">운전자 맞춤 설정이 저장되었습니다.</span>
+    </div>
+
+    <!-- Reset Confirmation Dialog -->
+    <div id="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title" class="hidden fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-page-margin">
+      <div class="w-full max-w-[358px] bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-md shadow-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 id="reset-dialog-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">기본 설정으로 복원할까요?</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+            선택한 운전 성향, 부담 주행 요소, Action Margin 및 화면 모드가 초기 권장값으로 되돌아갑니다.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="cancel-reset-btn" type="button" class="min-h-touch-target px-gutter-md rounded-md border border-border bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">취소</span>
+          </button>
+          <button id="confirm-reset-btn" type="button" class="min-h-touch-target px-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-deep-navy">
+            <span data-design-text-token="label-lg">복원하기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const saveStatus = document.getElementById('save-status-indicator');
+      const saveBtn = document.getElementById('save-settings-btn');
+      const toast = document.getElementById('settings-toast');
+      const resetDialog = document.getElementById('reset-dialog');
+      const openResetBtn = document.getElementById('open-reset-dialog');
+      const cancelResetBtn = document.getElementById('cancel-reset-btn');
+      const confirmResetBtn = document.getElementById('confirm-reset-btn');
+
+      function markDirty() {
+        saveStatus.innerHTML =
+          '<span class="material-symbols-outlined text-[16px] text-warning-amber" aria-hidden="true">edit</span>' +
+          '<span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">저장되지 않은 변경 사항이 있습니다</span>';
+      }
+
+      function markSaved() {
+        saveStatus.innerHTML =
+          '<span class="material-symbols-outlined text-[16px] text-easy-green-accessible" aria-hidden="true">check_circle</span>' +
+          '<span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">설정이 저장되었습니다</span>';
+      }
+
+      // Preset selection
+      const presetCards = document.querySelectorAll('.preset-card');
+      presetCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          presetCards.forEach((c) => {
+            c.setAttribute('aria-checked', 'false');
+            c.classList.remove('border-2', 'border-easy-green', 'bg-light-green');
+            c.classList.add('border', 'border-border', 'bg-light-surface');
+            const icon = c.querySelector('.preset-check');
+            icon.textContent = 'radio_button_unchecked';
+            icon.style.fontVariationSettings = '';
+            icon.classList.remove('text-on-light-green');
+            icon.classList.add('text-light-outline');
+            const statusText = c.querySelector('.preset-status-text');
+            statusText.textContent = '선택 안 됨';
+            statusText.classList.remove('text-on-light-green');
+            statusText.classList.add('text-secondary-text');
+          });
+          card.setAttribute('aria-checked', 'true');
+          card.classList.remove('border', 'border-border', 'bg-light-surface');
+          card.classList.add('border-2', 'border-easy-green', 'bg-light-green');
+          const icon = card.querySelector('.preset-check');
+          icon.textContent = 'check_circle';
+          icon.style.fontVariationSettings = "'FILL' 1";
+          icon.classList.remove('text-light-outline');
+          icon.classList.add('text-on-light-green');
+          const statusText = card.querySelector('.preset-status-text');
+          statusText.textContent = '선택됨';
+          statusText.classList.remove('text-secondary-text');
+          statusText.classList.add('text-on-light-green');
+          markDirty();
+        });
+      });
+
+      // Action Margin selection
+      const marginBtns = document.querySelectorAll('.margin-btn');
+      marginBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          marginBtns.forEach((b) => {
+            b.setAttribute('aria-checked', 'false');
+            b.classList.remove('border-2', 'border-easy-green', 'bg-light-green');
+            b.classList.add('border', 'border-border', 'bg-light-surface');
+            const icon = b.querySelector('.margin-icon');
+            icon.textContent = 'radio_button_unchecked';
+            icon.style.fontVariationSettings = '';
+            icon.classList.remove('text-on-light-green');
+            icon.classList.add('text-light-outline');
+          });
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('border', 'border-border', 'bg-light-surface');
+          btn.classList.add('border-2', 'border-easy-green', 'bg-light-green');
+          const icon = btn.querySelector('.margin-icon');
+          icon.textContent = 'check_circle';
+          icon.style.fontVariationSettings = "'FILL' 1";
+          icon.classList.remove('text-light-outline');
+          icon.classList.add('text-on-light-green');
+          markDirty();
+        });
+      });
+
+      // Appearance mode selection
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modeBtns.forEach((b) => {
+            b.setAttribute('aria-checked', 'false');
+            b.classList.remove('border-2', 'border-easy-green', 'bg-light-green');
+            b.classList.add('border', 'border-border', 'bg-light-surface');
+          });
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('border', 'border-border', 'bg-light-surface');
+          btn.classList.add('border-2', 'border-easy-green', 'bg-light-green');
+          markDirty();
+        });
+      });
+
+      // Toggles
+      document.querySelectorAll('.setting-toggle').forEach((el) => {
+        el.addEventListener('change', markDirty);
+      });
+
+      // Save CTA
+      let toastTimer;
+      saveBtn.addEventListener('click', () => {
+        markSaved();
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2500);
+      });
+
+      // Reset Dialog
+      openResetBtn.addEventListener('click', () => {
+        resetDialog.classList.remove('hidden');
+      });
+      cancelResetBtn.addEventListener('click', () => {
+        resetDialog.classList.add('hidden');
+      });
+      confirmResetBtn.addEventListener('click', () => {
+        resetDialog.classList.add('hidden');
+        document.querySelector('[data-preset="novice"]').click();
+        document.querySelector('[data-margin="400to800"]').click();
+        document.querySelector('[data-mode="day"]').click();
+        document.querySelectorAll('.setting-toggle').forEach((el) => {
+          el.checked = true;
+        });
+        markSaved();
+      });
+
+      const backBtn = document.querySelector('button[aria-label="이전 화면으로 이동"]');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          if (window.history.length > 1) window.history.back();
+          else window.location.href = '../main-map/MainMap.html';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

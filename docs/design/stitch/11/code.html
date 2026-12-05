@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 목적지 도착</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } html, body { word-break: keep-all; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="relative w-full max-w-[430px] mx-auto min-h-[884px] bg-map-canvas flex flex-col justify-between overflow-hidden border-x border-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Arrival Banner -->
+    <header class="relative z-20 px-page-margin pt-gutter-md">
+      <div class="bg-easy-green-accessible text-on-easy-green-accessible rounded-xl p-gutter-md shadow-md flex items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-light-surface text-on-light-green flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>
+        </div>
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-easy-green-accessible">목적지 부근에 도착했습니다</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-green">코엑스 동문 주차장 · 서울 강남구 영동대로 513</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Map Area showing Destination & Parking Entrance -->
+    <div id="tmap-container" aria-label="목적지 도착 지도" class="absolute inset-0 bg-map-canvas overflow-hidden">
+      <svg viewBox="0 0 390 844" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="390" height="844" fill="#EEF2F6"></rect>
+        <g fill="#E2E8F0">
+          <rect x="30" y="180" width="140" height="120" rx="10"></rect>
+          <rect x="220" y="180" width="140" height="120" rx="10"></rect>
+          <rect x="30" y="340" width="140" height="130" rx="10"></rect>
+        </g>
+        <rect x="220" y="340" width="140" height="130" rx="10" fill="#DCFCE7"></rect>
+        <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round">
+          <line x1="0" y1="320" x2="390" y2="320"></line>
+          <line x1="195" y1="0" x2="195" y2="844"></line>
+        </g>
+        <!-- Completed Route -->
+        <path d="M195 620 L195 320 L275 320" fill="none" stroke="#94A3B8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+        <!-- Destination Pin -->
+        <g transform="translate(275, 320)">
+          <circle cx="0" cy="0" r="24" fill="#16A36A" fill-opacity="0.2"></circle>
+          <circle cx="0" cy="0" r="12" fill="#16A36A" stroke="#FFFFFF" stroke-width="4"></circle>
+        </g>
+        <!-- Vehicle Parked -->
+        <g transform="translate(240, 320)">
+          <circle cx="0" cy="0" r="14" fill="#14263D" stroke="#FFFFFF" stroke-width="3"></circle>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Arrival Summary Sheet -->
+    <section aria-label="주행 완료 요약" class="relative z-20 mt-auto bg-light-surface border-t border-border rounded-t-xl px-page-margin pt-gutter-md pb-gutter-lg shadow-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">R.D.N · Drive Easy, Arrive Confidently.</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface mt-gutter-xs">오늘도 편안하게 도착하셨어요</h2>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-green text-on-light-green font-label text-label-md">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-md">주행 완료</span>
+        </span>
+      </div>
+
+      <!-- Trip Metrics -->
+      <div class="grid grid-cols-3 gap-gutter-sm tabular-nums">
+        <div class="bg-light-surface-container rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-neutral-text-muted">주행시간</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">31분</span>
+        </div>
+        <div class="bg-light-surface-container rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-neutral-text-muted">주행거리</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">18.4km</span>
+        </div>
+        <div class="bg-light-surface-container rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-neutral-text-muted">경로 난이도</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-light-green">24점 쉬움</span>
+        </div>
+      </div>
+
+      <!-- Parking Entrance Cue -->
+      <div class="bg-light-surface-container border border-border rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">local_parking</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">동문 주차장 진입로 우측 30m 앞</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-light-green">확인됨</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-5 gap-gutter-sm">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="col-span-2 min-h-touch-target px-gutter-sm bg-light-surface text-light-on-surface border border-border rounded-md font-label text-label-lg inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span data-design-text-token="label-lg">주변 주차장</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="col-span-3 min-h-touch-target px-gutter-md bg-light-primary text-light-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:bg-deep-navy">
+          <span data-design-text-token="label-lg">안내 종료 및 메인으로</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+  <script>
+    (function () {
+      document.querySelectorAll('button').forEach(function (btn) {
+        if ((btn.textContent || '').indexOf('안내 종료 및 메인으로') !== -1) {
+          btn.addEventListener('click', function () { window.location.href = '../main-map/MainMap.html'; });
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

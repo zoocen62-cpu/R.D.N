@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R.D.N — 운전자 맞춤 설정</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#14263D',
+        'deep-navy': '#0B1728',
+        'easy-green': '#16A36A',
+        'light-green': '#E8F7EF',
+        'on-light-green': '#005232',
+        'easy-green-accessible': '#006D44',
+        'on-easy-green-accessible': '#FFFFFF',
+        'route-blue': '#3478F6',
+        'route-blue-container': '#EEF0FF',
+        'on-route-blue-container': '#002C6F',
+        'secondary-text': '#64748B',
+        'neutral-text-muted': '#505F76',
+        'border': '#E2E8F0',
+        'warning-amber': '#F59E0B',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#472A00',
+        'critical-red': '#DC2626',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'map-canvas': '#EEF2F6',
+        'map-road-major': '#FFFFFF',
+        'map-road-highway': '#FDE68A',
+        'map-park': '#DCFCE7',
+        'map-water': '#DBEAFE',
+        'light-primary': '#14263D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006D44',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#172435',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#172435',
+        'light-surface-container': '#F5F7FA',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container-high': '#E2E8F0',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#D4E3FF',
+        'dark-on-primary': '#0B1728',
+        'dark-secondary': '#62DD9E',
+        'dark-on-secondary': '#002111',
+        'dark-background': '#0B1728',
+        'dark-on-background': '#F5F7FA',
+        'dark-surface': '#14263D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#203149',
+        'dark-surface-container-low': '#14263D',
+        'dark-surface-container-high': '#374860',
+        'dark-outline': '#4E5F79',
+        'dark-outline-variant': '#374860',
+        'dark-surface-elevated': '#1C3048',
+        'dark-text-primary': '#E2E8F0',
+        'dark-text-secondary': '#A8B5C7',
+        'dark-text-muted': '#94A3B8',
+        'dark-border': '#304258',
+        'dark-recommended-surface': '#12382F',
+        'dark-warning-surface': '#352B1B',
+        'dark-critical-surface': '#3A2028',
+        'dark-route-blue-surface': '#162C4D',
+        'dark-map-canvas': '#0E1B2E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'nav': ['"Noto Sans KR"', 'sans-serif'],
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'nav-distance': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'nav-distance-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'nav-maneuver': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-sm': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="w-full max-w-[430px] mx-auto min-h-[884px] bg-light-background flex flex-col border-x border-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="bg-light-surface border-b border-border px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="ghost" type="button" aria-label="뒤로 가기" class="w-touch-target h-touch-target rounded-full text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">운전자 맞춤 설정</h1>
+      </div>
+
+      <button type="button" class="min-h-touch-target px-gutter-sm text-secondary-text font-label text-label-md hover:text-light-on-surface">
+        <span data-design-text-token="label-md">기본값 복원</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Driving Experience Profile -->
+      <section aria-label="운전 숙련도 프로필" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">운전 경험 맞춤 기준</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">선택한 기준에 맞춰 경로 난이도 가중치와 안내 시점을 조정합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-sm">
+          <button type="button" class="min-h-touch-target p-gutter-md rounded-md border-2 border-easy-green bg-light-green text-left flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-light-green">초보운전자 · 면허 1년 미만</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-light-green">복잡한 교차로·연속 회전 회피를 최우선으로 반영</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-on-light-green shrink-0" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" class="min-h-touch-target p-gutter-md rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">장롱면허 · 주행 재개</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">합류·분기 조기 안내와 충분한 Action Margin 확보</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-light-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+
+          <button type="button" class="min-h-touch-target p-gutter-md rounded-md border border-border bg-light-surface text-left flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">도심 주행 부담 완화</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">소요시간과 운전 난이도의 균형 경로 우선</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-light-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Route Avoidance & Early Guidance Toggles -->
+      <section aria-label="경로 회피 및 조기 안내 옵션" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col divide-y divide-border">
+        <div class="pb-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">경로 및 안내 옵션</h2>
+        </div>
+
+        <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">복잡한 교차로 우선 회피</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">5지 이상 교차로 및 다중 분기 구간 최소화</span>
+          </div>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green">
+        </label>
+
+        <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">정체구간 합류 조기 안내</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">검증된 교통정보 기반 사전 배너 및 음성 안내</span>
+          </div>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green">
+        </label>
+
+        <label class="min-h-touch-target py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">비보호 좌회전 별도 주의 안내</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">검증된 구간 접근 시 일반 좌회전과 구분 표시</span>
+          </div>
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm text-easy-green-accessible border-border focus:ring-easy-green">
+        </label>
+      </section>
+
+      <!-- Action Margin & Display Mode -->
+      <section aria-label="행동 준비 여유 및 화면 모드" class="bg-light-surface border border-border rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Action Margin (사전 안내 여유)</span>
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <button type="button" class="min-h-touch-target px-gutter-sm rounded-md border-2 border-light-primary bg-light-surface-container font-label text-label-md text-light-on-surface">
+              <span data-design-text-token="label-md">400~800m (권장)</span>
+            </button>
+            <button type="button" class="min-h-touch-target px-gutter-sm rounded-md border border-border bg-light-surface font-label text-label-md text-secondary-text hover:bg-light-surface-container">
+              <span data-design-text-token="label-md">800m 이상 (매우 일찍)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-border">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">주간 / 야간 화면 모드</span>
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+            <button type="button" class="min-h-touch-target px-gutter-sm rounded-md border-2 border-light-primary bg-light-surface-container font-label text-label-md text-light-on-surface">
+              <span data-design-text-token="label-md">주간</span>
+            </button>
+            <button type="button" class="min-h-touch-target px-gutter-sm rounded-md border border-border bg-light-surface font-label text-label-md text-secondary-text">
+              <span data-design-text-token="label-md">야간</span>
+            </button>
+            <button type="button" class="min-h-touch-target px-gutter-sm rounded-md border border-border bg-light-surface font-label text-label-md text-secondary-text">
+              <span data-design-text-token="label-md">자동</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Save CTA -->
+    <footer class="bg-light-surface border-t border-border px-page-margin py-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-touch-target px-gutter-lg bg-light-primary text-light-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:bg-deep-navy">
+        <span data-design-text-token="label-lg">맞춤 설정 저장</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>
