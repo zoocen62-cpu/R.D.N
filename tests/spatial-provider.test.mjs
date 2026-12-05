@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 registerHooks({ resolve(specifier, context, next) {
   if (specifier === "server-only") return { url: "data:text/javascript,export{}", shortCircuit: true };
+  if (specifier.startsWith("@/")) return next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
   if (context.parentURL?.endsWith(".ts") && specifier.startsWith(".") && !/\.[a-z]+$/i.test(specifier)) {
     return next(`${specifier}.ts`,context);
   }
@@ -12,6 +13,9 @@ registerHooks({ resolve(specifier, context, next) {
 const { encodeRoadId, decodeRoadId } = await import("../src/lib/spatial-id.ts");
 const { matchSpatialSamples } = await import("../src/lib/server/postgis-match.ts");
 const { spatialRouteContext } = await import("../src/lib/server/spatial-provider.ts");
+const { POST: routeConditions } = await import("../src/app/api/route-conditions/route.ts");
+const { POST: tmap } = await import("../src/app/api/tmap/route.ts");
+const { verifySpatialReceipt } = await import("../src/lib/server/route-handoff.ts");
 
 test("remaining 32-bit road ID domain round-trips without JS precision loss", () => {
   for (const source of ["1000000301","1000001301","2147483648","4180315800","4180390300","4294967295"]) {
@@ -61,5 +65,56 @@ test("nationwide PostGIS rejects the admin login before connecting", async () =>
     else process.env.SPATIAL_DB_PROVIDER = provider;
     if (url === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = url;
+  }
+});
+
+test("a separate Vercel route handler accepts a signed route without a memory cache entry", async () => {
+  const keys = ["TMAP_API_KEY", "VERCEL", "SPATIAL_DB_PROVIDER"];
+  const saved = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  const previousFetch = globalThis.fetch;
+  try {
+    process.env.TMAP_API_KEY = "spatial-receipt-test-fixture";
+    process.env.VERCEL = "1";
+    process.env.SPATIAL_DB_PROVIDER = "test-provider-disabled";
+    const start = { lat: 37, lon: 127 }, end = { lat: 37.002, lon: 127 };
+    globalThis.fetch = async (request) => {
+      assert.equal(new URL(request.url).pathname, "/tmap/routes");
+      return Response.json({ type: "FeatureCollection", features: [
+        { geometry: { type: "Point", coordinates: [start.lon, start.lat] },
+          properties: { pointType: "S", turnType: 200, totalDistance: 222, totalTime: 30 } },
+        { geometry: { type: "LineString", coordinates: [[start.lon, start.lat], [end.lon, end.lat]] },
+          properties: { distance: 222, time: 30 } },
+      ] });
+    };
+    const requestHeaders = { "content-type": "application/json", origin: "https://rdn.example" };
+    const comparison = await tmap(new Request("https://rdn.example/api/tmap", {
+      method: "POST", headers: requestHeaders, body: JSON.stringify({ mode: "route", start, end }),
+    }));
+    assert.equal(comparison.status, 200);
+    const result = await comparison.json();
+    const [route] = result.routes;
+    const receipt = result.spatialReceipts[route.id];
+    assert.ok(receipt);
+    const request = (handoff) => routeConditions(new Request("https://rdn.example/api/route-conditions", {
+      method: "POST",
+      headers: requestHeaders,
+      body: JSON.stringify({ routeId: route.id, roadOnly: true, ...handoff }),
+    }));
+    const unknown = await request({});
+    assert.equal((await unknown.json()).merges.status, "expired");
+    const verified = await request({ route, receipt });
+    assert.equal(verified.status, 200);
+    assert.equal((await verified.json()).merges.status, "unavailable");
+    const altered = await request({ route: { ...route, segments: [] }, receipt });
+    assert.equal(altered.status, 400);
+    const now = Date.parse(route.source.trafficSnapshot.retrievedAt);
+    assert.equal(verifySpatialReceipt("b".repeat(64), route, receipt, now).status, "invalid");
+    assert.equal(verifySpatialReceipt(route.id, route, receipt, now + 15 * 60_000).status, "expired");
+  } finally {
+    globalThis.fetch = previousFetch;
+    for (const key of keys) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
   }
 });

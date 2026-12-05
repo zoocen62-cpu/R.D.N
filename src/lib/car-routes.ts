@@ -69,6 +69,7 @@ export type RouteComparison = {
   routes: CarRoute[];
   issues: RouteIssue[];
   upstreamRequests?: number;
+  spatialReceipts?: Record<string, string>;
 };
 
 export function formatDistance(meters: number) {

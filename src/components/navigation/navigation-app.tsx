@@ -93,11 +93,12 @@ export function NavigationApp() {
   const selectedId = routeId ?? recommendation.preferredId;
   const selectedEntry = recommendation.entries.find(({ route }) => route.id === selectedId);
   const route = selectedEntry?.route;
+  const spatialReceipt = route ? comparison?.spatialReceipts?.[route.id] : undefined;
   const currentHotspots = route && hotspots?.routeId === route.id ? hotspots : undefined;
   const currentConditions = route && conditions?.routeId === route.id ? conditions : undefined;
   const merges = currentConditions?.status === "ready" && currentConditions.merges.status === "ok" ? currentConditions.merges
     : driveRoads?.routeId === route?.id ? driveRoads?.analysis : undefined;
-  const liveRoute = screen === "drive" && liveDrive && !merges ? route?.id : undefined;
+  const liveRoute = screen === "drive" && liveDrive && !merges ? route : undefined;
   const sharedFactors = recommendation.shared;
   const origin = fields.origin.place;
   const destination = fields.destination.place;
@@ -114,13 +115,13 @@ export function NavigationApp() {
     if (!liveRoute) return;
     const job = new AbortController();
     appFetch("/api/route-conditions", { method: "POST", signal: job.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ routeId: liveRoute, roadOnly: true }) }).then(async (response) => {
+      body: JSON.stringify({ routeId: liveRoute.id, roadOnly: true, ...(spatialReceipt ? { route: liveRoute, receipt: spatialReceipt } : {}) }) }).then(async (response) => {
       if (!response.ok) return;
       const result = await response.json() as { merges: MergeAnalysis };
-      if (!job.signal.aborted) setDriveRoads({ routeId: liveRoute, analysis: result.merges });
+      if (!job.signal.aborted) setDriveRoads({ routeId: liveRoute.id, analysis: result.merges });
     }).catch(() => undefined);
     return () => job.abort();
-  }, [liveRoute]);
+  }, [liveRoute, spatialReceipt]);
 
   useEffect(() => {
     const firstFetch = Math.min(...(comparison?.routes ?? []).flatMap((candidate) => candidate.source.trafficSnapshot
@@ -153,7 +154,8 @@ export function NavigationApp() {
     try {
       const response = await appFetch("/api/route-conditions", { method: "POST", signal: job.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ routeId: route.id, points: weatherPoints(route, routeOrigin.coordinates, destination.coordinates) }) });
+        body: JSON.stringify({ routeId: route.id, points: weatherPoints(route, routeOrigin.coordinates, destination.coordinates),
+          ...(spatialReceipt ? { route, receipt: spatialReceipt } : {}) }) });
       if (!response.ok) throw new Error("Route conditions query failed");
       const result = await response.json() as { weather: RouteWeather; merges: MergeAnalysis };
       if (!job.signal.aborted) setConditions({ routeId: route.id, status: "ready", ...result, requestedAt: Date.now() });

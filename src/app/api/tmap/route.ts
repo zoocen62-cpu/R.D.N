@@ -2,6 +2,7 @@ import { readCoordinates } from "@/lib/places";
 import { compareCarRoutes } from "@/lib/server/route-comparison";
 import { loadStaticMap, lookupPlaces } from "@/lib/server/tmap-places";
 import { record, type Observation } from "@/lib/server/upstream";
+import { issueSpatialReceipt } from "@/lib/server/route-handoff";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
@@ -66,7 +67,11 @@ export async function POST(request: Request) {
     const statuses = comparison.issues.map((issue) => issue.status);
     const status = comparison.routes.length || statuses.every((issue) => issue === "no_data") ? 200
       : statuses.includes("rate_limited") ? 429 : statuses.includes("provider_unavailable") ? 503 : 502;
-    return json(comparison, status);
+    const spatialReceipts = Object.fromEntries(comparison.routes.flatMap((route) => {
+      const receipt = issueSpatialReceipt(route);
+      return receipt ? [[route.id, receipt]] : [];
+    }));
+    return json({ ...comparison, spatialReceipts }, status);
   }
 
   if (input.mode === "map") {
