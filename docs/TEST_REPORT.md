@@ -71,6 +71,8 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 ### Preview iPhone 재검증 추가 결과
 
+- TMAP Vector JS 공식 예제의 일반 `appKey`와 `map.on("ConfigLoad", ...)`를 확인했다. SDK 준비 이벤트 뒤에 경로선·마커·지도 조작을 활성화하고, 이벤트가 제한 시간 안에 오지 않으면 정적 지도로 전환한다. 두 경로와 GPS 재탐색 흐름을 SDK 대역으로 검증했다. R.D.N의 브라우저 지도 키 분리는 서버 키 보호 정책이며, 공식 예제에 별도 키 종류 요구는 없다. 실제 지도는 승인된 구성으로 재검증해야 한다. [TMAP Vector JS 시작하기](https://tmapapi.tmapmobility.com/main.html#webv3VSM/guide/webGuide.sample1)
+
 2차 실기기 보고 후 재점검. 상태 전환과 지도 방식은 별도로 확인했다.
 
 - Production의 공개 지도 설정은 브라우저 키를 반환하지 않았고, 이전 응답 형식과 일치했다. 운영 소스로 보고된 GitHub `rdn-preview`의 HEAD는 `a253ecc`다. 새 수정은 `fix/step-17b-stitch-drive` Preview 대상이다. 배포 URL의 로그인 보호를 유지한다. 앱 HTML은 재검증 캐시 정책이고 Service Worker는 오프라인 안내와 아이콘만 저장한다. 기존 탭은 이전 실행 코드를 유지할 수 있으며, 2차 실기기 결과를 Service Worker 때문으로 확정할 근거는 없다.

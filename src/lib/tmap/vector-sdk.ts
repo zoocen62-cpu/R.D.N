@@ -4,7 +4,8 @@ type LatLng = { lat(): number; lng(): number };
 type Marker = { setMap(map: VectorMap | null): void; setPosition(point: LatLng): void };
 type Polyline = { setMap(map: VectorMap | null): void };
 type Bounds = { extend(point: LatLng): void };
-type MapEvent = "Click" | "MoveEnd" | "ZoomEnd";
+type MapEvent = "ConfigLoad" | "Click" | "MoveEnd" | "ZoomEnd";
+type MapListener = (event: unknown) => void;
 type ScreenPoint = { x: number; y: number };
 
 export type VectorMap = {
@@ -18,9 +19,9 @@ export type VectorMap = {
   fitBounds(bounds: Bounds, padding: number): void;
   resize(width: number, height: number): void;
   screenToReal(point: ScreenPoint): LatLng;
-  addEvent(event: MapEvent, callback: (event: unknown) => void): void;
-  removeEvent(event: MapEvent): void;
-  destroy(): void;
+  on(event: MapEvent, callback: MapListener): void;
+  off?(event: MapEvent, callback: MapListener): void;
+  destroy?(): void;
 };
 
 export type VectorSdk = {

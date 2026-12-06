@@ -92,6 +92,8 @@ export function VectorMapView({
   useEffect(() => {
     let mounted = true;
     let resize: ResizeObserver | undefined;
+    let configTimer: number | undefined;
+    let removeListeners: (() => void) | undefined;
     const element = container.current;
     if (!element) return;
     loadVectorSdk(browserKey).then((sdk) => {
@@ -100,33 +102,47 @@ export function VectorMapView({
         center: toLatLng(sdk, koreaCenter), width: "100%", height: `${element.clientHeight}px`, zoom: defaultZoom, naviControl: false,
       });
       instance.current = { sdk, map, markers: {}, lines: [] };
-      map.addEvent("Click", (event) => {
+      const click = (event: unknown) => {
         const point = pointFromClick(event, map, sdk);
         if (mounted && point) setClicked(point);
-      });
-      map.addEvent("ZoomEnd", () => { if (mounted) setViewZoom(map.getZoom()); });
-      map.addEvent("MoveEnd", () => { if (mounted) setViewZoom(map.getZoom()); });
-      resize = new ResizeObserver(([entry]) => {
-        if (mounted && entry) {
-          const { width, height } = entry.contentRect;
-          if (width > 0 && height > 0) map.resize(Math.round(width), Math.round(height));
-        }
-      });
-      resize.observe(element);
-      setReady(true);
+      };
+      const updateZoom = () => { if (mounted) setViewZoom(map.getZoom()); };
+      const onConfigLoad = () => {
+        if (!mounted || resize) return;
+        window.clearTimeout(configTimer);
+        map.on("Click", click);
+        map.on("ZoomEnd", updateZoom);
+        map.on("MoveEnd", updateZoom);
+        resize = new ResizeObserver(([entry]) => {
+          if (mounted && entry) {
+            const { width, height } = entry.contentRect;
+            if (width > 0 && height > 0) map.resize(Math.round(width), Math.round(height));
+          }
+        });
+        resize.observe(element);
+        setReady(true);
+      };
+      removeListeners = () => {
+        map.off?.("ConfigLoad", onConfigLoad);
+        if (!resize) return;
+        map.off?.("Click", click);
+        map.off?.("ZoomEnd", updateZoom);
+        map.off?.("MoveEnd", updateZoom);
+      };
+      configTimer = window.setTimeout(onUnavailable, 10_000);
+      map.on("ConfigLoad", onConfigLoad);
     }).catch(() => { if (mounted) onUnavailable(); });
     return () => {
       mounted = false;
+      window.clearTimeout(configTimer);
       resize?.disconnect();
+      removeListeners?.();
       const current = instance.current;
       instance.current = null;
       if (current) {
-        current.map.removeEvent("Click");
-        current.map.removeEvent("ZoomEnd");
-        current.map.removeEvent("MoveEnd");
         Object.values(current.markers).forEach((marker) => marker.setMap(null));
         current.lines.forEach((line) => line.setMap(null));
-        current.map.destroy();
+        current.map.destroy?.();
       }
       element.replaceChildren();
     };
