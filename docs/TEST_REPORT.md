@@ -68,3 +68,12 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 - iPhone 재검증은 Preview를 Safari 새 탭에서 열고 사이트 위치 권한을 허용한 후 ‘현재 위치’를 누른다. 정차 중 한국어 음성 테스트로 실제 재생을 확인한다. 주행을 시작하고 약한 신호 때 표시되는 오차, GPS 복구, 지도 종류·추적, 경로 이탈 시 이전 음성 취소와 신규 안내, 도착·종료를 확인한다. 화면 조작은 정차 상태 또는 동승자가 맡는다.
 
 공식 참고 자료는 [W3C Geolocation](https://www.w3.org/TR/geolocation/), [WebKit 음성 재생 구현](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/speech/SpeechSynthesis.cpp)이다.
+
+### Preview iPhone 재검증 추가 결과
+
+- 첫 화면에 iPhone 무음 모드 해제 및 주행 전 한국어 음성 테스트 안내를 추가했다. 첫 화면에서 안내를 읽고, 주행 화면에서 ‘한국어 음성 테스트’를 사용할 수 있다.
+
+- Safari의 Web Speech API에는 iPhone 무음 모드에서 합성 음성 출력을 강제하는 옵션이 없다. Audio Session API의 `playback`은 웹 재생 세션의 종류를 설정하며 음성 합성에 동일하게 적용된다는 보장은 없다. WebKit에는 음성 합성을 보조 오디오 세션에서 실행하도록 변경한 기록이 있다. 무음 상태에서도 실제 주행 음성 출력이 필요하면 별도 오디오 재생 방식과 iPhone 검증이 필요하다. [Web Speech API](https://wicg.github.io/speech-api/#tts-section) · [W3C Audio Session](https://www.w3.org/TR/audio-session/) · [WebKit 오디오 세션 변경](https://github.com/WebKit/WebKit/pull/79989)
+
+- 사용자 iPhone Safari에서 수정된 레이아웃과 정적 지도 표시를 확인했다. 지도 연결 상태의 ‘이 배포에서 브라우저용 지도 키를 사용할 수 없어요’는 설정 응답의 `unconfigured` 상태를 뜻한다. Preview 키 누락, 형식 불일치 또는 서버용 키와 같은 값인 경우 이 상태를 반환한다. 실제 Vector 지도 검증은 대기 중이다.
+- 사용자 iPhone에서 Safari 영상과 기기의 한국어 음성 미리듣기는 들렸고, 무음 모드에서는 R.D.N의 독립 ‘한국어 음성 테스트’가 재생 시작 상태를 표시했으나 소리가 들리지 않았다. 무음 모드를 끈 뒤 같은 Preview의 한국어 음성 테스트에서 실제 소리를 확인했다. 해당 iPhone의 독립 테스트는 무음 모드 해제 조건에서 통과했다. 실제 GPS 기반 회전·합류 음성 안내 및 재탐색 시 음성 전환은 미검증이다. [Apple의 iPhone 무음 모드 안내](https://support.apple.com/ko-kr/guide/iphone/iph81c7fd7d1/27/ios/27)

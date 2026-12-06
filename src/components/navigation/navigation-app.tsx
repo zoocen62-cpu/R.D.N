@@ -398,6 +398,10 @@ export function NavigationApp() {
           </div>
           {!showingLiveDrive && <div className="coverage"><Icon name="pin" size={18} />{serviceArea.label}</div>}
         </div>
+        {screen === "home" && <aside className="home-voice-guide" aria-label="iPhone 음성 안내">
+          <strong>iPhone 음성 안내 · 무음 모드 해제</strong>
+          <p>음성 안내를 들으려면 주행 전에 iPhone의 무음 모드를 끄고, 주행 화면에서 한국어 음성 테스트를 해 보세요.</p>
+        </aside>}
         <p role="status" className={status ? "status-message" : "sr-only"}>{status}</p>
 
         {screen === "settings" ? (

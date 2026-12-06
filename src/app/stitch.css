@@ -152,6 +152,16 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
   color: var(--warning-text);
 }
 .network-status { background: var(--info-panel); color: var(--info-text); }
+.home-voice-guide {
+  margin-bottom: var(--gutter);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--info-panel);
+  color: var(--info-text);
+  font-size: .875rem;
+}
+.home-voice-guide p { margin-top: 4px; }
 .drive-reroute, .turn-card.drive-caution { background: var(--warning-panel); color: var(--warning-text); }
 .drive-reroute { border-radius: 8px; margin-top: 8px; }
 .turn-card.drive-caution { outline: 1px solid #ad740e; }
