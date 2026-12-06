@@ -99,3 +99,8 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 - 사용자 iPhone Safari에서 수정된 레이아웃과 정적 지도 표시를 확인했다. 지도 연결 상태의 ‘이 배포에서 브라우저용 지도 키를 사용할 수 없어요’는 설정 응답의 `unconfigured` 상태를 뜻한다. Preview 키 누락, 형식 불일치 또는 서버용 키와 같은 값인 경우 이 상태를 반환한다. 실제 Vector 지도 검증은 대기 중이다.
 - 사용자 iPhone에서 Safari 영상과 기기의 한국어 음성 미리듣기는 들렸고, 무음 모드에서는 R.D.N의 독립 ‘한국어 음성 테스트’가 재생 시작 상태를 표시했으나 소리가 들리지 않았다. 무음 모드를 끈 뒤 같은 Preview의 한국어 음성 테스트에서 실제 소리를 확인했다. 해당 iPhone의 독립 테스트는 무음 모드 해제 조건에서 통과했다. 실제 GPS 기반 회전·합류 음성 안내 및 재탐색 시 음성 전환은 미검증이다. [Apple의 iPhone 무음 모드 안내](https://support.apple.com/ko-kr/guide/iphone/iph81c7fd7d1/27/ios/27)
+# 카카오맵 Preview
+
+- `NEXT_PUBLIC_KAKAO_MAP_KEY`가 설정된 빌드에서 카카오맵 Web SDK를 배경 지도로 우선 사용한다. SDK 또는 초기 타일 로딩에 실패하면 TMAP Vector, OpenFreeMap, TMAP 정적 지도 순서로 가능한 지도를 표시한다. 장소 검색, 경로 조회, GPS 매칭은 기존 흐름을 유지한다.
+- 카카오맵에서 WGS84 경로선, 출발·도착·차량 위치, 주행 완료 구간, 검증된 사고다발지역 도형을 표시한다. 차량 중심 자동 추적과 추적 해제 및 복귀를 지원한다. 지도는 북쪽을 위로 유지하며 확인된 진행 방향은 차량 마커에 표시한다.
+- SDK 키는 카카오 JavaScript 키를 사용하고 배포 도메인을 카카오에서 허용한다. Preview에서 실기기 렌더링과 추적 재확인이 필요하다. 지도 로딩은 기존 TMAP 서버 인증키를 사용하지 않는다. [Kakao 지도 Web API](https://apis.map.kakao.com/web/documentation/)

@@ -203,6 +203,21 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
 .drive-map-overview { position: absolute; z-index: 2; inset-inline-start: 12px; inset-block-end: 12px; }
 .open-vector-map[data-open-map-driving] .maplibregl-ctrl-bottom-right { bottom: 58px; }
 .open-vector-map .maplibregl-ctrl-attrib { color: #243247; background: rgb(255 255 255 / .88); }
+.kakao-map-marker {
+  display: grid;
+  min-width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #006445;
+  color: white;
+  font: 700 12px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.kakao-map-marker[data-marker="B"] { background: #163853; }
+.kakao-map-marker[data-marker="vehicle"] { width: 30px; height: 30px; background: #123459; }
+.live-map:has(.kakao-map[data-kakao-driving]) .drive-map-follow { inset-block-end: 28px; }
 .open-map-marker {
   display: grid;
   place-items: center;

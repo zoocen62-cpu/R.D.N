@@ -12,6 +12,7 @@ import { defaultZoom, koreaCenter, MapZoom, placeZoom, VectorMapView, type MapTh
 import type { VehicleView } from "./live-drive";
 import { completedPaths } from "@/lib/live-navigation";
 import { OpenVectorMapView } from "./open-vector-map-view";
+import { KakaoMapView } from "./kakao-map-view";
 
 type MapProps = {
   theme: MapTheme;
@@ -28,6 +29,7 @@ type MapProps = {
 };
 
 const emptyRoute: RoutePaths = [];
+const kakaoBrowserKey = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY?.trim();
 
 function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapInteraction }: {
   place: Place | null; paths: RoutePaths; hotspots?: HotspotGroup[]; vehicle?: VehicleView | null;
@@ -143,16 +145,19 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
 
 export function TmapMap({ theme, origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, onResumeFollow, hotspots }: MapProps) {
   const [state, setState] = useState<{ key: string | null } | null>(null);
+  const [kakaoUnavailable, setKakaoUnavailable] = useState(false);
   const [openMapUnavailable, setOpenMapUnavailable] = useState(false);
   const [retry, setRetry] = useState(0);
   const driving = Boolean(onResumeFollow);
   const speed = vehicle?.fix.speed;
   const [hiddenProducts, setHiddenProducts] = useState<HotspotProduct[]>([]);
   const markSdkUnavailable = useCallback(() => setState({ key: null }), []);
+  const markKakaoUnavailable = useCallback(() => setKakaoUnavailable(true), []);
   const markOpenMapUnavailable = useCallback(() => setOpenMapUnavailable(true), []);
-  const mapMode = !state ? "loading" : state.key ? "vector" : openMapUnavailable ? "static" : "open-vector";
+  const mapMode = kakaoBrowserKey && !kakaoUnavailable ? "kakao"
+    : !state ? "loading" : state.key ? "vector" : openMapUnavailable ? "static" : "open-vector";
   const mapLabel = mapMode === "static" ? "TMAP 정적 지도" : mapMode === "open-vector" ? "OpenFreeMap 벡터 지도"
-    : mapMode === "vector" ? "TMAP 지도" : "지도";
+    : mapMode === "kakao" ? "카카오맵" : mapMode === "vector" ? "TMAP 지도" : "지도";
   const place = (focused === "origin" ? origin ?? destination : destination ?? origin);
   const paths = useMemo(() => route ? route.segments.map((segment) => segment.coordinates) : emptyRoute, [route]);
   const meters = vehicle?.meters;
@@ -164,6 +169,7 @@ export function TmapMap({ theme, origin, destination, focused, onFocus, route, v
   })).filter((group) => group.members.length), [hotspots, hiddenProducts]);
 
   useEffect(() => {
+    if (kakaoBrowserKey && !kakaoUnavailable) return;
     const controller = new AbortController();
     fetch("/api/tmap", { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("Map configuration unavailable");
@@ -171,12 +177,17 @@ export function TmapMap({ theme, origin, destination, focused, onFocus, route, v
       if (!controller.signal.aborted) setState({ key: typeof config.browserKey === "string" ? config.browserKey : null });
     }).catch(() => { if (!controller.signal.aborted) setState({ key: null }); });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, kakaoUnavailable]);
 
   return (
     <>
       <section className="map-panel live-map" aria-label={mapLabel} data-map-mode={mapMode}>
-        {!state ? <div className="map-feedback" role="status">지도 설정을 확인하는 중…</div>
+        {mapMode === "kakao" && kakaoBrowserKey
+          ? <KakaoMapView browserKey={kakaoBrowserKey} focused={place?.coordinates} origin={origin?.coordinates}
+            destination={destination?.coordinates} paths={paths} completed={completed} hotspots={visibleHotspots}
+            vehicle={vehicle} followVehicle={followVehicle} driving={driving} onMapInteraction={onMapInteraction}
+            onUnavailable={markKakaoUnavailable} />
+          : !state ? <div className="map-feedback" role="status">지도 설정을 확인하는 중…</div>
           : state.key
             ? <VectorMapView browserKey={state.key} theme={theme} focused={place?.coordinates ?? null}
               origin={origin?.coordinates ?? null} destination={destination?.coordinates ?? null}
@@ -193,7 +204,7 @@ export function TmapMap({ theme, origin, destination, focused, onFocus, route, v
         {driving && <span className="map-label drive-speed" aria-label="GPS 현재 속도">
           {speed == null ? "—" : Math.round(speed * 3.6)} km/h
         </span>}
-        {driving && (mapMode === "vector" || mapMode === "open-vector") && <Button className="drive-map-follow" aria-pressed={followVehicle}
+        {driving && (mapMode === "vector" || mapMode === "open-vector" || mapMode === "kakao") && <Button className="drive-map-follow" aria-pressed={followVehicle}
           onClick={followVehicle ? onMapInteraction : onResumeFollow}>
           {followVehicle ? "자동 추적 끄기" : "차량 위치 따라가기"}
         </Button>}
@@ -203,6 +214,7 @@ export function TmapMap({ theme, origin, destination, focused, onFocus, route, v
         <p>동적 지도를 불러오지 못해 TMAP 정적 지도를 표시하고 있어요.</p>
         <Button onClick={() => {
           setState(null);
+          setKakaoUnavailable(false);
           setOpenMapUnavailable(false);
           setRetry((value) => value + 1);
         }}>동적 지도 다시 확인</Button>
