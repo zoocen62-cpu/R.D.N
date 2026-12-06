@@ -50,6 +50,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
   isReroute: boolean;
 }) {
   const [running, setRunning] = useState(false);
+  const [matchedSinceStart, setMatchedSinceStart] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [rerouteStatus, setRerouteStatus] = useState<RerouteStatus>("idle");
   const [referenceRoute, setReferenceRoute] = useState<CarRoute | null>(null);
@@ -214,6 +215,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
           } else {
             cancelReroute();
             setRerouteStatus((state) => state === "updated" ? state : "idle");
+            setMatchedSinceStart(true);
             setProgress({ route, progress: previous });
             onVehicle({ fix: previous.fix, meters: previous.match.distanceMeters });
             if (result.status === "arrived") {
@@ -347,6 +349,14 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
   const remaining = !referenceOnly && progress ? remainingDrive(route, progress.match.distanceMeters) : null;
   const eta = progress && remaining?.seconds != null
     ? new Date(progress.fix.timestamp + remaining.seconds * 1000).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null;
+  const showingDeparture = running && !matchedSinceStart && !referenceOnly && !progress
+    && status !== "hidden" && status !== "offline";
+  const departureSegment = showingDeparture ? route.segments[0] : undefined;
+  const departureSummary = showingDeparture ? route.summaries[0] : undefined;
+  const departureAction = departureSegment && route.points.find((point) =>
+    point.continuityGroup === departureSegment.continuityGroup
+      && point.distanceAlongRouteMeters !== null
+      && point.turn.verification === "documented" && point.turn.maneuver !== null);
 
   useEffect(() => {
     if (!voice || !capabilities.speech || !volume || document.hidden || !navigator.onLine || voiceTestActive.current) return;
@@ -371,6 +381,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     lastSpoken.current = -Infinity;
     arrivalSpoken.current = false;
     setGpsSample(null);
+    setMatchedSinceStart(false);
     setRerouteStatus("idle");
     setProgress(null);
     setStatus("waiting");
@@ -408,19 +419,26 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     <div className={`turn-card ${cue?.emphasis ? "drive-caution" : ""}`}>
       <span className="turn-icon" aria-hidden="true">{cue?.emphasis === "unprotected_left" ? "↰" :
         cue?.emphasis === "traffic" ? "⚠" : cue?.emphasis ? "!" : <Icon name="navigation" size={28} />}</span>
-      <div className="turn-copy"><p className="turn-stage">{cue ? stageText[cue.stage] : "GPS 주행 상태"}</p>
-        <h3>{cue?.label ?? (status === "arrived" ? "목적지 도착" : "다음 안내 대기")}</h3>
+      <div className="turn-copy"><p className="turn-stage">{cue ? stageText[cue.stage] : showingDeparture ? "조회한 경로 기준" : "GPS 주행 상태"}</p>
+        <h3>{cue?.label ?? (showingDeparture ? "출발 경로 안내" : status === "arrived" ? "목적지 도착" : "다음 안내 대기")}</h3>
+        {departureSegment?.name && <p>출발 후 경로의 첫 도로 · {departureSegment.name}</p>}
+        {departureAction && <p>경로의 첫 안내 · {departureAction.turn.label}</p>}
         {cue && <p className="turn-distance">{formatDistance(Math.round(cue.remaining))} 앞</p>}</div>
     </div>
     {cue?.guidance && <p>{cue.guidance}</p>}
+    {showingDeparture && <p className="muted">지도에서 출발 경로를 확인할 수 있어요. 현재 위치를 경로에서 확인하면 실시간 거리와 회전 안내를 시작해요.</p>}
     <p role="status">{statusText[status]}</p>
     {referenceOnly && <p className="drive-reroute">이전 경로 · 참고용. 유효한 경로가 확인될 때까지 회전과 합류 안내를 중지했어요.</p>}
     {displayedReroute !== "idle" && <p role="status" className="drive-reroute">{rerouteText[displayedReroute]}</p>}
     </div>
     <div className="drive-trip">
     <dl className="route-metrics drive-summary">
-      <Metric label="남은 거리">{remaining ? formatDistance(Math.round(remaining.remainingMeters)) : "확인 중"}</Metric>
-      <Metric label="남은 시간">{remaining?.seconds != null ? formatDuration(Math.ceil(remaining.seconds)) : "확인 중"}</Metric>
+      <Metric label={departureSummary ? "전체 경로 거리" : "남은 거리"}>
+        {departureSummary ? formatDistance(departureSummary.distanceMeters) : remaining ? formatDistance(Math.round(remaining.remainingMeters)) : "확인 중"}
+      </Metric>
+      <Metric label={departureSummary ? "조회 시 예상 시간" : "남은 시간"}>
+        {departureSummary ? formatDuration(departureSummary.timeSeconds) : remaining?.seconds != null ? formatDuration(Math.ceil(remaining.seconds)) : "확인 중"}
+      </Metric>
       <Metric label="예상 도착">{eta ?? "확인 중"}</Metric>
     </dl>
     {referenceOnly && running && counts.auto >= reroutePolicy.maxAutomatic && <Button disabled={!manualReady}

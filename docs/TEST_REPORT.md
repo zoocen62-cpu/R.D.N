@@ -71,6 +71,8 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 ### Preview iPhone 재검증 추가 결과
 
+- GPS 주행을 시작하면 첫 위치 매칭 전에도 조회된 경로의 첫 도로·안내와 전체 거리·예상 시간을 ‘출발 경로 안내’로 표시한다. 첫 위치가 선택 경로에 연결되면 남은 거리·시간과 실시간 안내로 전환한다. 출발 경로만 표시할 때는 실제 남은 거리나 회전 음성을 생성하지 않는다. 모바일 Edge 모의 주행에서 경로 밖 정차, 경로 매칭, 안내 전환, 모의 재탐색 및 도착을 확인했다. 실제 iPhone 주행은 대기 중이다.
+
 - 첫 화면에 iPhone 무음 모드 해제 및 주행 전 한국어 음성 테스트 안내를 추가했다. 첫 화면에서 안내를 읽고, 주행 화면에서 ‘한국어 음성 테스트’를 사용할 수 있다.
 
 - Safari의 Web Speech API에는 iPhone 무음 모드에서 합성 음성 출력을 강제하는 옵션이 없다. Audio Session API의 `playback`은 웹 재생 세션의 종류를 설정하며 음성 합성에 동일하게 적용된다는 보장은 없다. WebKit에는 음성 합성을 보조 오디오 세션에서 실행하도록 변경한 기록이 있다. 무음 상태에서도 실제 주행 음성 출력이 필요하면 별도 오디오 재생 방식과 iPhone 검증이 필요하다. [Web Speech API](https://wicg.github.io/speech-api/#tts-section) · [W3C Audio Session](https://www.w3.org/TR/audio-session/) · [WebKit 오디오 세션 변경](https://github.com/WebKit/WebKit/pull/79989)
