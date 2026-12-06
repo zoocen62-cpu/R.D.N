@@ -4,13 +4,14 @@ type LatLng = { lat(): number; lng(): number };
 type Marker = { setMap(map: VectorMap | null): void; setPosition(point: LatLng): void };
 type Polyline = { setMap(map: VectorMap | null): void };
 type Bounds = { extend(point: LatLng): void };
-type MapEvent = "ConfigLoad" | "Click" | "MoveEnd" | "ZoomEnd";
+type MapEvent = "ConfigLoad" | "Click" | "Zoom" | "DragStart";
 type MapListener = (event: unknown) => void;
 type ScreenPoint = { x: number; y: number };
 
 export type VectorMap = {
   setCenter(point: LatLng): void;
   setBearing?(bearing: number): void;
+  setMapType?(type: "ROAD" | "NIGHT"): void;
   setZoom(zoom: number): void;
   getCenter(): LatLng;
   getZoom(): number;
@@ -96,8 +97,11 @@ export function toLatLng(sdk: VectorSdk, { lat, lon }: Coordinates) {
 
 export function pointFromClick(event: unknown, map: VectorMap, sdk: VectorSdk) {
   if (!event || typeof event !== "object") return null;
-  const { lngLat, screenPoint } = event as { lngLat?: { lat: number; lng: number }; screenPoint?: ScreenPoint };
-  const coordinates = readCoordinates(lngLat?.lat, lngLat?.lng);
+  type ClickData = { lngLat?: { lat?: number | (() => number); lng?: number | (() => number) }; screenPoint?: ScreenPoint };
+  const detail = event as ClickData & { data?: ClickData };
+  const { lngLat, screenPoint } = detail.data ?? detail;
+  const coordinates = readCoordinates(typeof lngLat?.lat === "function" ? lngLat.lat() : lngLat?.lat,
+    typeof lngLat?.lng === "function" ? lngLat.lng() : lngLat?.lng);
   if (coordinates) return coordinates;
   if (!screenPoint || !Number.isFinite(screenPoint.x) || !Number.isFinite(screenPoint.y)) return null;
   const point = map.screenToReal(new sdk.Point(screenPoint.x, screenPoint.y));

@@ -20,6 +20,20 @@ type MapInstance = {
 };
 
 const appearance = { A: "#72e6ad", B: "#b6d7fd", V: "#ffe1a1" };
+export type MapTheme = "system" | "light" | "dark";
+
+function fitRoute(instance: MapInstance, paths: readonly (readonly Coordinates[])[]) {
+  const first = paths.find((path) => path.length > 1)?.[0];
+  if (!first) return;
+  const { map, sdk } = instance;
+  const start = toLatLng(sdk, first);
+  const bounds = new sdk.LatLngBounds(start, start);
+  for (const path of paths) {
+    if (path.length < 2) continue;
+    for (const point of path) bounds.extend(toLatLng(sdk, point));
+  }
+  map.fitBounds(bounds, 55);
+}
 
 function markerIcon(label: keyof typeof appearance, heading?: number | null) {
   if (label === "V") {
@@ -62,6 +76,7 @@ export function MapZoom({ onZoom, disabled }: { onZoom: (direction: number) => v
 
 type Props = {
   browserKey: string;
+  theme: MapTheme;
   focused: Coordinates | null;
   origin: Coordinates | null;
   destination: Coordinates | null;
@@ -78,7 +93,7 @@ type Props = {
 
 export function VectorMapView({
   browserKey, focused, origin, destination, routePaths, vehiclePosition, vehicleHeading, followVehicle, completedPaths, onMapInteraction, hotspots,
-  onUnavailable, driving,
+  onUnavailable, driving, theme,
 }: Props) {
   const elementId = `tmap-${useId().replaceAll(/[^a-z0-9_-]/gi, "")}`;
   const container = useRef<HTMLDivElement>(null);
@@ -88,6 +103,7 @@ export function VectorMapView({
   const [clicked, setClicked] = useState<Coordinates | null>(null);
   const [viewZoom, setViewZoom] = useState(defaultZoom);
   const followingVehicle = useEffectEvent(() => Boolean(followVehicle && vehiclePosition));
+  const stopFollowing = useEffectEvent(() => onMapInteraction?.());
 
   useEffect(() => {
     let mounted = true;
@@ -106,13 +122,14 @@ export function VectorMapView({
         const point = pointFromClick(event, map, sdk);
         if (mounted && point) setClicked(point);
       };
-      const updateZoom = () => { if (mounted) setViewZoom(map.getZoom()); };
+      const updateZoom = () => { if (mounted) setViewZoom(Math.round(map.getZoom())); };
+      const onDragStart = () => { if (mounted) stopFollowing(); };
       const onConfigLoad = () => {
         if (!mounted || resize) return;
         window.clearTimeout(configTimer);
         map.on("Click", click);
-        map.on("ZoomEnd", updateZoom);
-        map.on("MoveEnd", updateZoom);
+        map.on("Zoom", updateZoom);
+        map.on("DragStart", onDragStart);
         resize = new ResizeObserver(([entry]) => {
           if (mounted && entry) {
             const { width, height } = entry.contentRect;
@@ -126,8 +143,8 @@ export function VectorMapView({
         map.off?.("ConfigLoad", onConfigLoad);
         if (!resize) return;
         map.off?.("Click", click);
-        map.off?.("ZoomEnd", updateZoom);
-        map.off?.("MoveEnd", updateZoom);
+        map.off?.("Zoom", updateZoom);
+        map.off?.("DragStart", onDragStart);
       };
       configTimer = window.setTimeout(onUnavailable, 10_000);
       map.on("ConfigLoad", onConfigLoad);
@@ -147,6 +164,20 @@ export function VectorMapView({
       element.replaceChildren();
     };
   }, [browserKey, elementId, onUnavailable]);
+
+  useEffect(() => {
+    const map = instance.current?.map;
+    if (!ready || !map?.setMapType) return;
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      const type = theme === "dark" || (theme === "system" && preference.matches) ? "NIGHT" : "ROAD";
+      try { map.setMapType?.(type); } catch { /* Keep the current base map if the SDK declines the style. */ }
+    };
+    sync();
+    if (theme !== "system") return;
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, [ready, theme]);
 
   useEffect(() => {
     const current = instance.current;
@@ -187,12 +218,7 @@ export function VectorMapView({
     current.lines = paths.map((path) => new sdk.Polyline({
       path, strokeColor: "#008a63", strokeWeight: 6, strokeOpacity: 0.9, map,
     }));
-    if (paths.length && !followingVehicle()) {
-      const first = paths[0][0];
-      const bounds = new sdk.LatLngBounds(first, first);
-      paths.forEach((path) => path.forEach((point) => bounds.extend(point)));
-      map.fitBounds(bounds, 55);
-    }
+    if (paths.length && !followingVehicle()) fitRoute(current, routePaths);
   }, [ready, routePaths]);
 
   useEffect(() => {
@@ -241,6 +267,14 @@ export function VectorMapView({
         if (direction > 0) instance.current?.map.zoomIn();
         else instance.current?.map.zoomOut();
       }} />
+      {driving && ready && routePaths.some((path) => path.length > 1) &&
+        <Button className="drive-map-overview" onClick={() => {
+          const current = instance.current;
+          if (!current) return;
+          onMapInteraction?.();
+          current.map.setBearing?.(0);
+          fitRoute(current, routePaths);
+        }}>전체 경로 보기</Button>}
       {ready && !driving && <div className="map-label vector-map-readout" aria-live="polite">
         <span>확대 단계 {viewZoom}</span>
         {clicked && projected && <>

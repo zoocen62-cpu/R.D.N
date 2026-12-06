@@ -71,6 +71,8 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 ### Preview iPhone 재검증 추가 결과
 
+- Vector JS 샘플의 `Click` 이벤트 좌표는 `evt.data.lngLat`이며, 확대 상태는 `Zoom`, 지도 직접 조작은 `DragStart`를 사용한다. 공식 `ROAD`/ `NIGHT`를 앱 주간·야간·시스템 설정에 연결했다. 주행 중 ‘전체 경로 보기’는 사용자가 선택했을 때만 경로 범위로 이동하고, ‘차량 위치 따라가기’로 GPS 추적을 재개할 수 있다. 서버 키 분리와 정적 지도 정책은 유지한다. [지도 이벤트](https://tmapapi.tmapmobility.com/webv3VSM/sample/webSample03.html) · [지도 종류](https://tmapapi.tmapmobility.com/webv3VSM/sample/webSample93.html)
+
 - TMAP Vector JS 공식 예제의 일반 `appKey`와 `map.on("ConfigLoad", ...)`를 확인했다. SDK 준비 이벤트 뒤에 경로선·마커·지도 조작을 활성화하고, 이벤트가 제한 시간 안에 오지 않으면 정적 지도로 전환한다. 두 경로와 GPS 재탐색 흐름을 SDK 대역으로 검증했다. R.D.N의 브라우저 지도 키 분리는 서버 키 보호 정책이며, 공식 예제에 별도 키 종류 요구는 없다. 실제 지도는 승인된 구성으로 재검증해야 한다. [TMAP Vector JS 시작하기](https://tmapapi.tmapmobility.com/main.html#webv3VSM/guide/webGuide.sample1)
 
 2차 실기기 보고 후 재점검. 상태 전환과 지도 방식은 별도로 확인했다.

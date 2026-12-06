@@ -513,7 +513,7 @@ export function NavigationApp() {
                 </>)}
             </div>
             <div className="map-column" id="workspace-map">
-              <TmapMap origin={screen === "home" ? origin : routeOrigin} destination={destination} focused={mapFocus} onFocus={setMapFocus}
+              <TmapMap theme={theme} origin={screen === "home" ? origin : routeOrigin} destination={destination} focused={mapFocus} onFocus={setMapFocus}
                 route={screen === "home" ? null : route}
                 vehicle={screen === "drive" && liveDrive ? vehicle : null} followVehicle={liveDrive && followVehicle}
                 onMapInteraction={liveDrive ? stopFollowing : undefined}

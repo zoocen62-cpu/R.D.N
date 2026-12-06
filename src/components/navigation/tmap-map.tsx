@@ -8,11 +8,12 @@ import { formatCoordinates, type Place } from "@/lib/places";
 import { hotspotProducts, type HotspotGroup, type HotspotProduct } from "@/lib/taas/hotspots";
 import { type FieldId, tmapRequest } from "./place-search";
 import { Button, Icon } from "./ui";
-import { defaultZoom, koreaCenter, MapZoom, placeZoom, VectorMapView } from "./vector-map-view";
+import { defaultZoom, koreaCenter, MapZoom, placeZoom, VectorMapView, type MapTheme } from "./vector-map-view";
 import type { VehicleView } from "./live-drive";
 import { completedPaths } from "@/lib/live-navigation";
 
 type MapProps = {
+  theme: MapTheme;
   origin: Place | null;
   destination: Place | null;
   focused: FieldId;
@@ -139,7 +140,7 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
   );
 }
 
-export function TmapMap({ origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, onResumeFollow, hotspots }: MapProps) {
+export function TmapMap({ theme, origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, onResumeFollow, hotspots }: MapProps) {
   const [state, setState] = useState<{ key: string | null; reason?: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const driving = Boolean(onResumeFollow);
@@ -172,7 +173,7 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
       <section className="map-panel live-map" aria-label="TMAP 지도" data-map-mode={!state ? "loading" : state.key ? "vector" : "static"}>
         {!state ? <div className="map-feedback" role="status">지도 설정을 확인하는 중…</div>
           : state.key
-            ? <VectorMapView browserKey={state.key} focused={place?.coordinates ?? null}
+            ? <VectorMapView browserKey={state.key} theme={theme} focused={place?.coordinates ?? null}
               origin={origin?.coordinates ?? null} destination={destination?.coordinates ?? null}
               routePaths={paths} vehiclePosition={vehicle?.fix} vehicleHeading={vehicle?.fix.heading} followVehicle={followVehicle}
               completedPaths={completed} onMapInteraction={onMapInteraction} hotspots={visibleHotspots} driving={driving}
