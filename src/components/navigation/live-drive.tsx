@@ -363,12 +363,15 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, on
     point.continuityGroup === departureSegment.continuityGroup
       && point.distanceAlongRouteMeters !== null
       && point.turn.verification === "documented" && point.turn.maneuver !== null);
+  const departureDistance = departureAction?.distanceAlongRouteMeters != null && departureSegment
+    ? Math.max(0, departureAction.distanceAlongRouteMeters - departureSegment.vertexDistancesMeters[0]) : null;
   const approaching = Boolean(cue && cue.stage !== "ahead");
   const caution = cue && approaching && (cue.emphasis || cue.complexIntersection || cue.congestionEntry || cue.consecutiveGap !== null);
   const displayMode = displayedReroute === "loading" ? "rerouting" : referenceOnly ? "off-route" : status === "arrived" ? "arrived"
     : showingDeparture ? "departure" : status === "tracking" ? approaching ? "maneuver" : "cruising" : status;
-  const maneuverSymbol = cue?.maneuver === "left" ? "↰" : cue?.maneuver === "right" ? "↱"
-    : cue?.maneuver === "uturn" ? "↶" : cue?.maneuver === "branch" ? "⑂" : cue?.emphasis === "traffic" ? "⚠" : null;
+  const maneuver = cue?.maneuver ?? departureAction?.turn.maneuver;
+  const maneuverSymbol = maneuver === "left" ? "↰" : maneuver === "right" ? "↱"
+    : maneuver === "uturn" ? "↶" : maneuver === "branch" ? "⑂" : cue?.emphasis === "traffic" ? "⚠" : null;
   const primaryTitle = displayMode === "rerouting" ? "경로 다시 찾는 중" : displayMode === "off-route" ? "선택 경로를 벗어났어요"
     : displayMode === "departure" ? "출발 경로 안내" : displayMode === "arrived" ? "목적지 도착"
     : displayMode === "cruising" ? "경로를 따라 주행" : displayMode === "maneuver" ? cue?.label
@@ -410,6 +413,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, on
     setProgress(null);
     setStatus("waiting");
     setRunning(true);
+    window.scrollTo(0, 0);
     if (voice && volume) playVoiceTest();
     else if (voiceTestActive.current) {
       voiceTestActive.current = false;
@@ -435,20 +439,20 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, on
   }
 
   return <section className="surface drive-panel" role="region" aria-label="실시간 GPS 주행" data-drive-mode={displayMode}
-    data-reroute={displayedReroute} data-gps={status}>
+    data-drive-active={running || undefined} data-reroute={displayedReroute} data-gps={status}>
     <div className="drive-guidance">
     <div className="drive-heading"><h2>실시간 주행</h2>
       {!running && status !== "arrived" && <Button variant="primary" onClick={toggleDrive}>{status === "idle" ? "GPS 주행 시작" : "GPS 주행 다시 시작"}</Button>}
     </div>
     <div className={`turn-card ${caution || referenceOnly ? "drive-caution" : ""}`}>
-      <span className="turn-icon" aria-hidden="true">{approaching ? maneuverSymbol ?? <Icon name="navigation" size={28} /> :
+      <span className="turn-icon" aria-hidden="true">{approaching || showingDeparture ? maneuverSymbol ?? <Icon name="navigation" size={28} /> :
         status === "arrived" ? "✓" : <Icon name="navigation" size={28} />}</span>
       <div className="turn-copy">
-        <p className="turn-stage">{cue ? stageText[cue.stage] : showingDeparture ? "조회한 경로 기준" : "GPS 주행 상태"}</p>
+        <p className="turn-stage">{cue ? stageText[cue.stage] : showingDeparture ? "출발 경로 안내 · 출발지 기준" : "GPS 주행 상태"}</p>
         {approaching && cue && <p className="turn-distance">{formatDistance(Math.round(cue.remaining))} 앞</p>}
-        <h3>{primaryTitle}</h3>
-        {departureSegment?.name && <p>출발 후 경로의 첫 도로 · {departureSegment.name}</p>}
-        {departureAction && <p>경로의 첫 안내 · {departureAction.turn.label}</p>}
+        {departureDistance != null && <p className="turn-distance">약 {formatDistance(Math.round(departureDistance))}</p>}
+        <h3>{departureAction?.turn.label ?? primaryTitle}</h3>
+        {departureSegment?.name && <p>{departureSegment.name}</p>}
         {cue && !approaching && <p>{formatDistance(Math.round(cue.remaining))} 앞 · {cue.label}</p>}
         {approaching && cue?.roadName && <p>{cue.roadName}</p>}
       </div>
@@ -463,10 +467,12 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, on
       {cue.margin && <p><strong>Action Margin</strong> · {cue.margin.distanceMarginMeters <= 0 ? "지금 준비가 필요한 구간" : "사전 준비 구간"}</p>}
       {cue.guidance && <p>{cue.guidance}</p>}
     </aside>}
-    {showingDeparture && <p className="muted">지도에서 출발 경로를 확인할 수 있어요. 현재 위치를 경로에서 확인하면 실시간 거리와 회전 안내를 시작해요.</p>}
-    {status !== "tracking" && !referenceOnly && <p role="status" className="drive-gps-status">{statusText[status]}</p>}
+    {showingDeparture && <p role="status" className="drive-gps-status">{status === "waiting" || status === "unmatched"
+      ? "GPS 경로 위치 확인 중 · 실시간 거리 안내 대기" : statusText[status]}</p>}
+    {!showingDeparture && status !== "tracking" && !referenceOnly && <p role="status" className="drive-gps-status">{statusText[status]}</p>}
     {referenceOnly && <p className="drive-reroute">이전 경로 · 참고용. 회전·합류 안내를 중지했어요.</p>}
-    {displayedReroute !== "idle" && <p role="status" className="drive-reroute">{rerouteText[displayedReroute]}</p>}
+    {displayedReroute !== "idle" && !(showingDeparture && displayedReroute === "checking") &&
+      <p role="status" className="drive-reroute">{rerouteText[displayedReroute]}</p>}
     </div>
     <div className="drive-trip">
     <dl className="route-metrics drive-summary">
@@ -497,7 +503,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, on
       {running && <Button onClick={toggleDrive}>주행 종료</Button>}
       {status === "arrived" && <Button variant="primary" onClick={onEnd}>홈으로</Button>}
     </div>
-    {voiceTest && <p role="status" className="muted">{voiceTest === "started" ? "브라우저에서 음성 재생을 시작했어요."
+    {!running && voiceTest && <p role="status" className="muted">{voiceTest === "started" ? "브라우저에서 음성 재생을 시작했어요."
       : voiceTest === "failed" ? "한국어 음성을 재생할 수 없어요. 화면 안내를 사용하세요." : "기기의 음성 응답을 기다리고 있어요."}</p>}
     <details className="route-data">
       <summary>주행 설정 및 GPS 상태</summary>

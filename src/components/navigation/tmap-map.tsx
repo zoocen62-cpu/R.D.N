@@ -183,7 +183,7 @@ export function TmapMap({ theme, origin, destination, focused, onFocus, route, v
               routePaths={paths} vehiclePosition={vehicle?.fix} vehicleHeading={vehicle?.fix.heading} followVehicle={followVehicle}
               completedPaths={completed} onMapInteraction={onMapInteraction} hotspots={visibleHotspots} driving={driving}
               onUnavailable={markSdkUnavailable} />
-            : !openMapUnavailable ? <OpenVectorMapView theme={theme} focused={place?.coordinates} origin={origin?.coordinates}
+            : !openMapUnavailable ? <OpenVectorMapView focused={place?.coordinates} origin={origin?.coordinates}
               destination={destination?.coordinates} paths={paths} completed={completed} hotspots={visibleHotspots}
               vehicle={vehicle} followVehicle={followVehicle} driving={driving} onMapInteraction={onMapInteraction}
               onUnavailable={markOpenMapUnavailable} />

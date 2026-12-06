@@ -9,12 +9,9 @@ import type { Coordinates } from "@/lib/places";
 import { hotspotProducts, type HotspotGroup } from "@/lib/taas/hotspots";
 import type { VehicleView } from "./live-drive";
 import { Button } from "./ui";
-import { defaultZoom, koreaCenter, MapZoom, placeZoom, type MapTheme } from "./vector-map-view";
+import { defaultZoom, koreaCenter, MapZoom, placeZoom } from "./vector-map-view";
 
-const styles = {
-  light: "https://tiles.openfreemap.org/styles/liberty",
-  dark: "https://tiles.openfreemap.org/styles/dark",
-};
+const mapStyle = "https://tiles.openfreemap.org/styles/liberty";
 
 function lngLat({ lon, lat }: Coordinates): [number, number] {
   return [lon, lat];
@@ -41,7 +38,6 @@ function hotspotData(groups?: HotspotGroup[]): FeatureCollection<Polygon> {
 }
 
 type Props = {
-  theme: MapTheme;
   focused?: Coordinates;
   origin?: Coordinates;
   destination?: Coordinates;
@@ -60,7 +56,6 @@ type Instance = {
   Bounds: new () => LngLatBounds;
   Marker: new (options: { element: HTMLElement; rotationAlignment?: "map" }) => Marker;
   markers: Partial<Record<"A" | "B" | "vehicle", Marker>>;
-  style: string;
 };
 
 function setMarker(instance: Instance, kind: keyof Instance["markers"], point?: Coordinates, heading?: number | null) {
@@ -94,13 +89,8 @@ function fitRoute(instance: Instance, paths: RoutePaths) {
   if (!bounds.isEmpty()) instance.map.fitBounds(bounds, { padding: 48, maxZoom: placeZoom, bearing: 0, duration: 0 });
 }
 
-function mapStyle(theme: MapTheme) {
-  return theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ? styles.dark : styles.light;
-}
-
 export function OpenVectorMapView({
-  theme, focused, origin, destination, paths, completed, hotspots, vehicle, followVehicle, driving, onMapInteraction, onUnavailable,
+  focused, origin, destination, paths, completed, hotspots, vehicle, followVehicle, driving, onMapInteraction, onUnavailable,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<Instance>(null);
@@ -109,7 +99,6 @@ export function OpenVectorMapView({
   const route = useMemo(() => lineData(paths), [paths]);
   const progress = useMemo(() => lineData(completed), [completed]);
   const accidents = useMemo(() => hotspotData(hotspots), [hotspots]);
-  const initStyle = useEffectEvent(() => mapStyle(theme));
   const preserveCamera = useEffectEvent(() => Boolean(followVehicle && vehicle));
   const stopFollowing = useEffectEvent(() => onMapInteraction?.());
   const installOverlays = useEffectEvent((map: LibreMap) => {
@@ -137,10 +126,9 @@ export function OpenVectorMapView({
     void import("maplibre-gl").then(({ Map, Marker, LngLatBounds, setWorkerUrl }) => {
       if (disposed) return;
       setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
-      const style = initStyle();
-      const map = new Map({ container: element, style, center: lngLat(koreaCenter), zoom: defaultZoom,
+      const map = new Map({ container: element, style: mapStyle, center: lngLat(koreaCenter), zoom: defaultZoom,
         maxZoom: 19, minZoom: 5, pitchWithRotate: false, fadeDuration: 0, attributionControl: { compact: false } });
-      instance.current = { map, Marker, Bounds: LngLatBounds, markers: {}, style };
+      instance.current = { map, Marker, Bounds: LngLatBounds, markers: {} };
       map.on("style.load", () => { if (!disposed) installOverlays(map); });
       map.once("load", () => {
         if (disposed) return;
@@ -167,22 +155,6 @@ export function OpenVectorMapView({
       }
     };
   }, [onUnavailable]);
-
-  useEffect(() => {
-    const current = instance.current;
-    if (!ready || !current) return;
-    const syncStyle = () => {
-      const style = mapStyle(theme);
-      if (current.style === style) return;
-      current.style = style;
-      current.map.setStyle(style);
-    };
-    syncStyle();
-    if (theme !== "system") return;
-    const preference = window.matchMedia("(prefers-color-scheme: dark)");
-    preference.addEventListener("change", syncStyle);
-    return () => preference.removeEventListener("change", syncStyle);
-  }, [ready, theme]);
 
   useEffect(() => {
     const current = instance.current;

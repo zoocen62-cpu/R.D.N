@@ -71,6 +71,8 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 ### Preview iPhone 재검증 추가 결과
 
+- iPhone에서 자동 야간 테마가 OpenFreeMap의 저대비 Dark 스타일을 선택했다는 보고를 반영했다. OpenFreeMap 배경은 도로·건물·라벨을 확인할 수 있는 밝은 Liberty로 고정하고, 기존 앱 테마와 지도 연결을 유지한다. 모바일 세로에서는 GPS 주행 버튼을 누르는 즉시 Stitch 구성에 맞춰 상단 행동 배너, 화면 중앙 지도, 하단 주행 요약·종료로 재배치한다. 경로 매칭 전에는 조회한 첫 안내와 출발지 기준 거리만 표시하고, 실시간 남은 거리·회전 음성은 위치가 확인된 뒤 적용한다. 모바일 Edge에서 야간 시스템 테마, 경로 외 정차, 모의 이동 후 실시간 안내, 방향 추적 및 대체 지도를 확인했다. iPhone 재확인은 대기 중이다.
+
 - 타사 지도에 TMAP 경로를 표시할 수 있다는 사용자 확인에 따라 Preview 앱에 MapLibre GL JS 6.21.0과 OpenFreeMap을 연결했다. TMAP Vector 설정이 있으면 우선 사용한다. 해당 설정을 사용할 수 없거나 SDK가 실패하면 OpenFreeMap으로 전환하며, OpenFreeMap 초기화 실패 시 TMAP 정적 지도를 제공한다. 지도 제공자 표기를 유지하고, 기존 TMAP 검색·경로 요청 및 GPS 매칭을 재사용한다. 모의 GPS나 경로는 Preview 코드에 포함하지 않았다.
 - 배포용 빌드의 로컬 실행에서 390×844 모바일 Edge, 기기 픽셀 비율 2, CPU 4배 제한을 적용했다. 실제 OpenFreeMap 도로 타일 4건과 Next.js 빌드 워커를 확인했다. 첫 페이지 탐색부터 지도 준비까지 2.32초였다. 연속 모의 GPS 12건의 입력에서 마커 변경 후 두 번째 애니메이션 프레임까지 중앙값 33ms, 95백분위 45ms가 걸렸다. 중심 추적·90° 방향 전환·전체 경로 보기와 복귀·GPS 정확도 저하 시 마커 해제·야간 스타일 로드·정적 대체를 확인했다. 정상 시 TMAP 정적 지도 요청과 브라우저 콘솔 오류는 0건이었다.
 - 결과는 테스트 PC의 네트워크·GPU와 소프트웨어 렌더링에 종속된다. iPhone Safari의 추적 지연, 장거리 경로 및 여러 지역의 타일 품질은 미검증이며 Preview에서 추가 확인한다. 출발·목적지, 경로선과 GPS는 브라우저에서 렌더링한다. 베이스맵 타일은 화면 범위에 따라 공개 제공자로 요청한다. [OpenFreeMap 연동 가이드](https://openfreemap.org/quick_start/) · [MapLibre Next.js 설치 방식](https://maplibre.org/maplibre-gl-js/docs/)

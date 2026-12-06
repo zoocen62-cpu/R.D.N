@@ -202,6 +202,7 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
 .drive-map-follow { position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px; }
 .drive-map-overview { position: absolute; z-index: 2; inset-inline-start: 12px; inset-block-end: 12px; }
 .open-vector-map[data-open-map-driving] .maplibregl-ctrl-bottom-right { bottom: 58px; }
+.open-vector-map .maplibregl-ctrl-attrib { color: #243247; background: rgb(255 255 255 / .88); }
 .open-map-marker {
   display: grid;
   place-items: center;
@@ -316,6 +317,28 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
   .brand strong { font-size: 1.1rem; }
   .header-nav .ui-button svg { display: none; }
   .coverage { border: 1px solid var(--border); }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  [data-live-drive]:has([data-drive-active]) .app-header,
+  [data-live-drive]:has([data-drive-active]) .screen-header { display: none; }
+  [data-live-drive]:has([data-drive-active]) .workspace {
+    width: calc(100% - 16px);
+    padding-block: 6px;
+  }
+  [data-live-drive]:has([data-drive-active]) .workspace-grid {
+    min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+    grid-template-rows: auto minmax(165px, 1fr) auto;
+  }
+  [data-live-drive]:has([data-drive-active]) .map-column { display: flex; flex-direction: column; align-self: stretch; }
+  [data-live-drive]:has([data-drive-active]) .map-panel { flex: 1; height: auto; min-height: 165px; }
+  [data-live-drive]:has([data-drive-active]) .drive-guidance { padding: 0; border: 0; background: transparent; }
+  [data-live-drive]:has([data-drive-active]) .turn-card { padding: 10px 12px; border: 1px solid var(--outline); }
+  [data-live-drive]:has([data-drive-active]) .turn-card .turn-distance { line-height: 1.05; }
+  [data-live-drive]:has([data-drive-active]) .drive-gps-status { padding-inline: 6px; }
+  [data-live-drive]:has([data-drive-active]) .drive-trip .route-metrics .metric { padding-block: 4px; }
+  [data-live-drive]:has([data-drive-active]) .drive-trip .route-data { margin-block: 3px 0; }
+  [data-live-drive]:has([data-drive-active]) .drive-trip .route-preview-controls:empty { display: none; }
 }
 
 @media (orientation: landscape) and (max-height: 530px) and (pointer: coarse) {
