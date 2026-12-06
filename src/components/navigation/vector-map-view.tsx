@@ -83,6 +83,7 @@ export function VectorMapView({
   const elementId = `tmap-${useId().replaceAll(/[^a-z0-9_-]/gi, "")}`;
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<MapInstance>(null);
+  const pointerStart = useRef<{ x: number; y: number; id: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [clicked, setClicked] = useState<Coordinates | null>(null);
   const [viewZoom, setViewZoom] = useState(defaultZoom);
@@ -201,8 +202,23 @@ export function VectorMapView({
   const projected = clicked ? toWebMercator(clicked) : null;
   return (
     <>
-      <div ref={container} id={elementId} className="live-map-target" onPointerDownCapture={onMapInteraction}
-        onWheelCapture={onMapInteraction} onKeyDownCapture={onMapInteraction} />
+      <div ref={container} id={elementId} className="live-map-target"
+        onPointerDownCapture={(event) => {
+          if (!event.isPrimary) { onMapInteraction?.(); return; }
+          pointerStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        }}
+        onPointerMoveCapture={(event) => {
+          const start = pointerStart.current;
+          if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
+            pointerStart.current = null;
+            onMapInteraction?.();
+          }
+        }}
+        onPointerUpCapture={() => { pointerStart.current = null; }}
+        onPointerCancelCapture={() => { pointerStart.current = null; }}
+        onWheelCapture={onMapInteraction} onKeyDownCapture={(event) => {
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "-"].includes(event.key)) onMapInteraction?.();
+        }} />
       {!ready && <div className="map-feedback" role="status">TMAP 지도를 불러오는 중…</div>}
       <MapZoom disabled={!ready} onZoom={(direction) => {
         onMapInteraction?.();

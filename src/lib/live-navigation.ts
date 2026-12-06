@@ -8,22 +8,23 @@ export type GpsFix = Coordinates & { accuracy: number; timestamp: number; speed:
 type Match = Extract<ReturnType<typeof matchGpsPosition>, { status: "verified" }>;
 export type DriveProgress = { fix: GpsFix; match: Match; arrivalFixes: number };
 
-export function advanceDrive(route: CarRoute, fix: GpsFix, previous: DriveProgress | null, now: number) {
+export function advanceDrive(route: CarRoute, fix: GpsFix, previous: DriveProgress | null, now: number, previousGps = previous?.fix) {
   if (!Number.isFinite(fix.timestamp) || now - fix.timestamp > initialActionMargin.gpsMaxAgeMs || fix.timestamp > now + 1000
-    || (previous && fix.timestamp <= previous.fix.timestamp)) return { status: "stale" } as const;
+    || (previousGps && fix.timestamp <= previousGps.timestamp)) return { status: "stale" } as const;
   if (!Number.isFinite(fix.accuracy) || fix.accuracy < 0 || fix.accuracy > initialActionMargin.gpsAccuracyMeters) {
     return { status: "weak" } as const;
   }
-  const elapsed = previous ? (fix.timestamp - previous.fix.timestamp) / 1000 : Infinity;
-  const gap = previous ? coordinateGapMeters(previous.fix, fix) : 0;
-  if (elapsed <= 10 && gap > 60 * elapsed + fix.accuracy + (previous?.fix.accuracy ?? 0)) return { status: "jump" } as const;
+  const gpsElapsed = previousGps ? (fix.timestamp - previousGps.timestamp) / 1000 : Infinity;
+  const gap = previousGps ? coordinateGapMeters(previousGps, fix) : 0;
+  if (previousGps && gpsElapsed <= 10 && gap > 60 * gpsElapsed + fix.accuracy + previousGps.accuracy) return { status: "jump" } as const;
   const measuredSpeed = fix.speed !== null && Number.isFinite(fix.speed) && fix.speed >= 0 && fix.speed <= 60 ? fix.speed : null;
-  const canInferDirection = previous && elapsed <= 5 && gap > Math.max(8, fix.accuracy + previous.fix.accuracy);
+  const canInferDirection = previousGps && gpsElapsed <= 5 && gap > Math.max(8, fix.accuracy + previousGps.accuracy);
   const direction = measuredSpeed === 0 ? null : fix.heading !== null && fix.heading >= 0 && fix.heading < 360 ? fix.heading
-    : canInferDirection ? (Math.atan2((fix.lon - previous.fix.lon) * Math.cos(fix.lat * Math.PI / 180), fix.lat - previous.fix.lat) * 180 / Math.PI + 360) % 360 : null;
+    : canInferDirection ? (Math.atan2((fix.lon - previousGps.lon) * Math.cos(fix.lat * Math.PI / 180), fix.lat - previousGps.lat) * 180 / Math.PI + 360) % 360 : null;
   const matched = matchGpsPosition(fix, route.segments, { ...fix, heading: direction,
-    speed: measuredSpeed ?? (canInferDirection ? gap / elapsed : null), previous: previous?.match });
+    speed: measuredSpeed ?? (canInferDirection ? gap / gpsElapsed : null), previous: previous?.match });
   if (matched.status !== "verified") return { status: "unmatched", fix: { ...fix, speed: measuredSpeed, heading: direction } } as const;
+  const elapsed = previous ? (fix.timestamp - previous.fix.timestamp) / 1000 : Infinity;
   const match = previous && elapsed <= 10 && matched.group === previous.match.group
     && (measuredSpeed === 0 || matched.distanceMeters < previous.match.distanceMeters)
     ? { ...matched, distanceMeters: previous.match.distanceMeters } : matched;
@@ -101,9 +102,17 @@ export function nextDriveCue(route: CarRoute, progress: DriveProgress, now: numb
     : trafficMerge ? "정체 합류 준비" : merge ? `${merge.point?.turn.label ?? merge.label} 준비` : turns;
   const guidance = special?.kind === "unprotected_left" ? "신호와 반대편 차량, 보행자를 확인하세요."
     : trafficMerge ? "최근 조회에서 전방 진입 구간에 지체 또는 정체가 확인됐습니다. 진입 방향과 도로 표지판을 미리 확인하세요."
+    : next?.kind === "congestion_entry" ? "경로 조회 시 전방 구간에 지체 또는 정체가 확인됐어요."
       : merge ? "진입 방향과 도로 표지판을 확인하세요." : "";
+  const consecutive = grouped.find((event) => event.kind === "consecutive_turns");
   return { id: `${match.group}:${special && special.kind !== "unprotected_left" ? special.kind : "maneuver"}:${meters}`,
-    stage, label, remaining, guidance, emphasis: special?.kind ?? (trafficMerge ? "traffic" : merge ? "merge" : null) };
+    stage, label, remaining, guidance, emphasis: special?.kind ?? (trafficMerge ? "traffic" : merge ? "merge" : null),
+    maneuver: action?.point?.turn.maneuver ?? null,
+    roadName: action?.point?.nextRoadName ?? action?.point?.name ?? next?.segment?.name ?? null,
+    margin: margin ? { requiredMeters: margin.requiredMeters, distanceMarginMeters: margin.distanceMarginMeters } : null,
+    consecutiveGap: consecutive?.turnGap ?? null,
+    complexIntersection: grouped.some((event) => event.kind === "complex_intersection"),
+    congestionEntry: next?.kind === "congestion_entry" };
 }
 
 export function claimDriveCue(history: Map<string, number>, cue: NonNullable<ReturnType<typeof nextDriveCue>>,

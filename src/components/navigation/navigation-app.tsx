@@ -501,7 +501,7 @@ export function NavigationApp() {
               {screen === "drive" && route && (liveDrive
                 ? <>
                   <LiveDrive route={route} merges={merges} notices={merges?.notices} onReroute={reroute} isReroute={rerouteOrigin?.routeId === route.id}
-                    onVehicle={setVehicle} onExit={() => setLiveDrive(false)} />
+                    onVehicle={setVehicle} onExit={() => setLiveDrive(false)} onEnd={() => navigate("home")} />
                   {rerouteOrigin?.routeId === route.id && <details className="route-data drive-hotspots">
                     <summary>재탐색 경로의 과거 사고다발지역</summary>
                     <AccidentHotspotsPanel state={currentHotspots} onQuery={() => void loadHotspots(route)} />

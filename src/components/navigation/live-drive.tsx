@@ -43,9 +43,9 @@ const rerouteText: Record<RerouteStatus, string> = {
   updated: "새 경로를 적용했어요.",
 };
 
-export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute, isReroute }: {
+export function LiveDrive({ route, merges, notices, onVehicle, onExit, onEnd, onReroute, isReroute }: {
   route: CarRoute; merges?: MergeAnalysis; notices?: readonly VerifiedRoadNotice[];
-  onVehicle: (value: VehicleView | null) => void; onExit: () => void;
+  onVehicle: (value: VehicleView | null) => void; onExit: () => void; onEnd: () => void;
   onReroute: (fix: GpsFix, signal: AbortSignal) => Promise<RerouteResult>;
   isReroute: boolean;
 }) {
@@ -56,11 +56,12 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
   const [referenceRoute, setReferenceRoute] = useState<CarRoute | null>(null);
   const invalidatedRoute = useRef<CarRoute | null>(null);
   const referenceOnly = referenceRoute === route;
-  const displayedReroute = rerouteStatus === "idle" && isReroute && running && !referenceOnly ? "updated" : rerouteStatus;
   const [manualReady, setManualReady] = useState(false);
   const manualAction = useRef<(() => void) | null>(null);
   const [tracked, setProgress] = useState<{ route: CarRoute; progress: DriveProgress } | null>(null);
   const progress = tracked?.route === route ? tracked.progress : null;
+  const displayedReroute = rerouteStatus === "idle" && isReroute && running && !referenceOnly && !progress ? "updated" : rerouteStatus;
+  const endDialog = useRef<HTMLDialogElement>(null);
   const [gpsSample, setGpsSample] = useState<{ timestamp: number; accuracy: number | null; intervalMs: number | null } | null>(null);
   const [capabilities, setCapabilities] = useState({ speech: false, wake: false, korean: "checking" });
   const [voice, setVoice] = useState(false);
@@ -102,6 +103,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     let watch: number | undefined;
     let expiry: ReturnType<typeof setTimeout> | undefined;
     let previous: DriveProgress | null = null;
+    let previousGps: GpsFix | undefined;
     let epoch = 0;
     let departure: DepartureEvidence | null = null;
     let rerouteJob: AbortController | null = null;
@@ -170,6 +172,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     function restart() {
       stopWatch();
       previous = null;
+      previousGps = undefined;
       if (document.hidden || !navigator.onLine) {
         pause(document.hidden ? "hidden" : "offline");
         setRerouteStatus("idle");
@@ -193,10 +196,11 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
           return pause("unavailable");
         }
         const result = advanceDrive(route, { ...point, timestamp, accuracy: coords.accuracy, heading: coords.heading,
-          speed: coords.speed }, previous, Date.now());
+          speed: coords.speed }, previous, Date.now(), previousGps);
         setStatus(result.status);
         if (result.status === "tracking" || result.status === "arrived") {
           previous = result.progress;
+          previousGps = previous.fix;
           if (invalidatedRoute.current === route) {
             if (!rejoin || timestamp - rejoin.lastAt > 6_000) rejoin = { startedAt: timestamp, lastAt: timestamp, count: 1 };
             else if (timestamp - rejoin.lastAt >= 1000) rejoin = { ...rejoin, lastAt: timestamp, count: rejoin.count + 1 };
@@ -229,6 +233,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
           if (previous) previous = { ...previous, arrivalFixes: 0 };
           pause(result.status);
           if (result.status === "unmatched") {
+            previousGps = result.fix;
             onVehicle({ fix: result.fix, meters: null });
             departure = assessDeparture(route, result.fix, departure, previous?.match);
             if (departure.state === "confirmed") {
@@ -265,6 +270,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
         if (epoch !== currentEpoch) return;
         clearTimeout(expiry);
         previous = null;
+        previousGps = undefined;
         cancelReroute();
         setRerouteStatus((state) => state === "loading" || state === "checking" ? "idle" : state);
         const reason = locationErrorStatus(error.code);
@@ -272,7 +278,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
         if (reason === "denied") setRunning(false);
       }, locationOptions);
     }
-    function hide() { stopWatch(); previous = null; pause("hidden"); }
+    function hide() { stopWatch(); previous = null; previousGps = undefined; pause("hidden"); }
     function restore(event: PageTransitionEvent) { if (event.persisted || watch === undefined) restart(); }
     restart();
     document.addEventListener("visibilitychange", restart);
@@ -357,6 +363,24 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     point.continuityGroup === departureSegment.continuityGroup
       && point.distanceAlongRouteMeters !== null
       && point.turn.verification === "documented" && point.turn.maneuver !== null);
+  const approaching = Boolean(cue && cue.stage !== "ahead");
+  const caution = cue && approaching && (cue.emphasis || cue.complexIntersection || cue.congestionEntry || cue.consecutiveGap !== null);
+  const displayMode = displayedReroute === "loading" ? "rerouting" : referenceOnly ? "off-route" : status === "arrived" ? "arrived"
+    : showingDeparture ? "departure" : status === "tracking" ? approaching ? "maneuver" : "cruising" : status;
+  const maneuverSymbol = cue?.maneuver === "left" ? "↰" : cue?.maneuver === "right" ? "↱"
+    : cue?.maneuver === "uturn" ? "↶" : cue?.maneuver === "branch" ? "⑂" : cue?.emphasis === "traffic" ? "⚠" : null;
+  const primaryTitle = displayMode === "rerouting" ? "경로 다시 찾는 중" : displayMode === "off-route" ? "선택 경로를 벗어났어요"
+    : displayMode === "departure" ? "출발 경로 안내" : displayMode === "arrived" ? "목적지 도착"
+    : displayMode === "cruising" ? "경로를 따라 주행" : displayMode === "maneuver" ? cue?.label
+    : status === "offline" ? "네트워크 연결 끊김" : status === "denied" ? "위치 권한 필요"
+    : status === "weak" || status === "stale" || status === "jump" || status === "unmatched" || status === "unavailable" || status === "timeout"
+      ? "현재 주행 위치 확인 중" : "다음 안내 대기";
+
+  useEffect(() => {
+    if (rerouteStatus !== "updated") return;
+    const timer = window.setTimeout(() => setRerouteStatus("idle"), 4_000);
+    return () => window.clearTimeout(timer);
+  }, [rerouteStatus]);
 
   useEffect(() => {
     if (!voice || !capabilities.speech || !volume || document.hidden || !navigator.onLine || voiceTestActive.current) return;
@@ -375,7 +399,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
   }, [voice, capabilities.speech, volume, status, cue, progress]);
 
   function toggleDrive() {
-    if (running) { setRunning(false); setProgress(null); setStatus("idle"); setRerouteStatus("idle"); setAwake(false); return; }
+    if (running) { endDialog.current?.showModal(); return; }
     if (!window.isSecureContext || !navigator.geolocation) { setStatus("unavailable"); return; }
     history.current.clear();
     lastSpoken.current = -Infinity;
@@ -410,25 +434,38 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     }, () => setVoiceTest("started"), () => { voiceTestActive.current = false; });
   }
 
-  return <section className="surface drive-panel" role="region" aria-label="실시간 GPS 주행">
+  return <section className="surface drive-panel" role="region" aria-label="실시간 GPS 주행" data-drive-mode={displayMode}
+    data-reroute={displayedReroute} data-gps={status}>
     <div className="drive-guidance">
     <div className="drive-heading"><h2>실시간 주행</h2>
-      {running ? <Button onClick={toggleDrive}>주행 종료</Button>
-        : <Button variant="primary" onClick={toggleDrive}>{status === "idle" ? "GPS 주행 시작" : "GPS 주행 다시 시작"}</Button>}
+      {!running && status !== "arrived" && <Button variant="primary" onClick={toggleDrive}>{status === "idle" ? "GPS 주행 시작" : "GPS 주행 다시 시작"}</Button>}
     </div>
-    <div className={`turn-card ${cue?.emphasis ? "drive-caution" : ""}`}>
-      <span className="turn-icon" aria-hidden="true">{cue?.emphasis === "unprotected_left" ? "↰" :
-        cue?.emphasis === "traffic" ? "⚠" : cue?.emphasis ? "!" : <Icon name="navigation" size={28} />}</span>
-      <div className="turn-copy"><p className="turn-stage">{cue ? stageText[cue.stage] : showingDeparture ? "조회한 경로 기준" : "GPS 주행 상태"}</p>
-        <h3>{cue?.label ?? (showingDeparture ? "출발 경로 안내" : status === "arrived" ? "목적지 도착" : "다음 안내 대기")}</h3>
+    <div className={`turn-card ${caution || referenceOnly ? "drive-caution" : ""}`}>
+      <span className="turn-icon" aria-hidden="true">{approaching ? maneuverSymbol ?? <Icon name="navigation" size={28} /> :
+        status === "arrived" ? "✓" : <Icon name="navigation" size={28} />}</span>
+      <div className="turn-copy">
+        <p className="turn-stage">{cue ? stageText[cue.stage] : showingDeparture ? "조회한 경로 기준" : "GPS 주행 상태"}</p>
+        {approaching && cue && <p className="turn-distance">{formatDistance(Math.round(cue.remaining))} 앞</p>}
+        <h3>{primaryTitle}</h3>
         {departureSegment?.name && <p>출발 후 경로의 첫 도로 · {departureSegment.name}</p>}
         {departureAction && <p>경로의 첫 안내 · {departureAction.turn.label}</p>}
-        {cue && <p className="turn-distance">{formatDistance(Math.round(cue.remaining))} 앞</p>}</div>
+        {cue && !approaching && <p>{formatDistance(Math.round(cue.remaining))} 앞 · {cue.label}</p>}
+        {approaching && cue?.roadName && <p>{cue.roadName}</p>}
+      </div>
     </div>
-    {cue?.guidance && <p>{cue.guidance}</p>}
+    {cue && approaching && (caution || cue.margin) && <aside className="drive-preparation" aria-label="사전 준비 안내">
+      {cue.emphasis === "unprotected_left" && <strong>비보호 좌회전 준비</strong>}
+      {cue.emphasis === "traffic" && <strong>정체 구간 합류 준비</strong>}
+      {cue.emphasis === "merge" && <strong>{cue.maneuver === "entrance" ? "일반 합류 사전 안내" : "도로 분기·진출 안내"}</strong>}
+      {cue.congestionEntry && <strong>지체·정체 구간 진입 안내</strong>}
+      {cue.consecutiveGap !== null && <p><strong>연속 회전</strong> · 경로상 다음 회전까지 간격 약 {formatDistance(Math.round(cue.consecutiveGap))}</p>}
+      {cue.complexIntersection && <p><strong>복잡한 교차로 가능성</strong> · 진입 전 도로 표지판을 확인하세요.</p>}
+      {cue.margin && <p><strong>Action Margin</strong> · {cue.margin.distanceMarginMeters <= 0 ? "지금 준비가 필요한 구간" : "사전 준비 구간"}</p>}
+      {cue.guidance && <p>{cue.guidance}</p>}
+    </aside>}
     {showingDeparture && <p className="muted">지도에서 출발 경로를 확인할 수 있어요. 현재 위치를 경로에서 확인하면 실시간 거리와 회전 안내를 시작해요.</p>}
-    <p role="status">{statusText[status]}</p>
-    {referenceOnly && <p className="drive-reroute">이전 경로 · 참고용. 유효한 경로가 확인될 때까지 회전과 합류 안내를 중지했어요.</p>}
+    {status !== "tracking" && !referenceOnly && <p role="status" className="drive-gps-status">{statusText[status]}</p>}
+    {referenceOnly && <p className="drive-reroute">이전 경로 · 참고용. 회전·합류 안내를 중지했어요.</p>}
     {displayedReroute !== "idle" && <p role="status" className="drive-reroute">{rerouteText[displayedReroute]}</p>}
     </div>
     <div className="drive-trip">
@@ -450,13 +487,15 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
       <p>확인된 TMAP 요청 {counts.upstream}건{counts.unknown > 0 ? ` · 공급자 요청 건수를 확인하지 못한 시도 ${counts.unknown}회` : ""}</p>
     </details>}
     <div className="route-preview-controls">
-      {(!running || status === "arrived") && <Button onClick={onExit}>경로 안내 미리보기</Button>}
+      {!running && status !== "arrived" && <Button onClick={onExit}>경로 안내 미리보기</Button>}
     </div>
     <div className="drive-options">
       <Button disabled={!capabilities.speech} aria-pressed={voice} onClick={toggleVoice}>
         {capabilities.speech ? (voice ? "음성 끄기" : "한국어 음성 켜기") : "음성 합성 미지원"}
       </Button>
       {!running && <Button disabled={!capabilities.speech || !volume} onClick={playVoiceTest}>한국어 음성 테스트</Button>}
+      {running && <Button onClick={toggleDrive}>주행 종료</Button>}
+      {status === "arrived" && <Button variant="primary" onClick={onEnd}>홈으로</Button>}
     </div>
     {voiceTest && <p role="status" className="muted">{voiceTest === "started" ? "브라우저에서 음성 재생을 시작했어요."
       : voiceTest === "failed" ? "한국어 음성을 재생할 수 없어요. 화면 안내를 사용하세요." : "기기의 음성 응답을 기다리고 있어요."}</p>}
@@ -483,6 +522,13 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     </details>
     {voiceError && <p className="muted" role="status">기기에서 한국어 음성을 재생할 수 없어요. 화면 안내를 확인하세요.</p>}
     </div>
+    <dialog ref={endDialog} className="surface drive-end-dialog" aria-labelledby="drive-end-title">
+      <h2 id="drive-end-title">주행 안내를 종료할까요?</h2>
+      <div className="drive-options">
+        <Button variant="primary" onClick={() => endDialog.current?.close()}>주행 계속</Button>
+        <Button onClick={() => { endDialog.current?.close(); onEnd(); }}>안내 종료</Button>
+      </div>
+    </dialog>
   </section>;
 }
 

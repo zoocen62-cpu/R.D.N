@@ -143,6 +143,7 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
   const [state, setState] = useState<{ key: string | null; reason?: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const driving = Boolean(onResumeFollow);
+  const speed = vehicle?.fix.speed;
   const [hiddenProducts, setHiddenProducts] = useState<HotspotProduct[]>([]);
   const markSdkUnavailable = useCallback(() => setState({ key: null, reason: "sdk_failed" }), []);
   const place = (focused === "origin" ? origin ?? destination : destination ?? origin);
@@ -168,7 +169,7 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
 
   return (
     <>
-      <section className="map-panel live-map" aria-label="TMAP 지도">
+      <section className="map-panel live-map" aria-label="TMAP 지도" data-map-mode={!state ? "loading" : state.key ? "vector" : "static"}>
         {!state ? <div className="map-feedback" role="status">지도 설정을 확인하는 중…</div>
           : state.key
             ? <VectorMapView browserKey={state.key} focused={place?.coordinates ?? null}
@@ -179,6 +180,9 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
             : <StaticMapView key={staticKey} place={place} paths={paths} completed={completed} vehicle={vehicle}
               onMapInteraction={onMapInteraction} hotspots={visibleHotspots} />}
         <div className="live-map-title map-label"><Icon name="map" size={17} />{state && !state.key ? "TMAP 정적 지도" : "TMAP 지도"}</div>
+        {driving && <span className="map-label drive-speed" aria-label="GPS 현재 속도">
+          {speed == null ? "—" : Math.round(speed * 3.6)} km/h
+        </span>}
         {driving && state?.key && <Button className="drive-map-follow" aria-pressed={followVehicle}
           onClick={followVehicle ? onMapInteraction : onResumeFollow}>
           {followVehicle ? "자동 추적 끄기" : "차량 위치 따라가기"}

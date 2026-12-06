@@ -174,11 +174,41 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
 .turn-copy h3 { font-size: clamp(1.125rem, 3vw, 1.625rem); font-weight: 700; }
 .drive-heading { margin-bottom: 8px; }
 .drive-guidance > p { margin-top: 8px; }
+.drive-preparation {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--outline);
+  border-radius: var(--control-radius);
+  background: var(--warning-panel);
+  color: var(--warning-text);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.drive-preparation > strong { display: block; }
+.drive-gps-status { font-size: .875rem; line-height: 1.4; }
+.drive-guidance .turn-copy h3 + p { font-size: .875rem; font-weight: 600; }
+.drive-guidance .drive-reroute { padding: 6px 8px; font-size: .875rem; }
+.drive-end-dialog {
+  width: min(calc(100% - 32px), 360px);
+  margin: auto;
+  padding: var(--gutter);
+  color: var(--text);
+}
+.drive-end-dialog::backdrop { background: rgb(10 17 29 / .65); }
+.drive-end-dialog .drive-options { margin-top: 8px; }
 .drive-trip .route-metrics { margin-block: 8px; }
 .drive-trip .drive-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .drive-summary dd { overflow-wrap: anywhere; }
 .drive-map-follow { position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px; }
 .drive-map-status { margin-block-start: 4px; }
+.drive-speed {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 12px;
+  inset-block-start: 52px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
 .drive-options label { min-height: var(--touch); }
 .pwa-controls summary { min-height: var(--touch); }
 .sheet-toggle { display: none; }
@@ -252,7 +282,11 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
   [data-live-drive] .drive-guidance, [data-live-drive] .drive-trip { padding: 8px; }
   [data-live-drive] .drive-guidance > p { margin-top: 4px; }
   [data-live-drive] .turn-card { padding: 8px; }
-  [data-live-drive] .map-panel { height: clamp(175px, calc(100dvh - 385px), 510px); }
+  [data-live-drive] .map-panel { height: clamp(135px, 35dvh, 440px); }
+  [data-live-drive] .drive-trip { padding-block-end: max(8px, env(safe-area-inset-bottom)); }
+  [data-live-drive] .drive-trip .drive-summary { margin-block: 0; }
+  [data-live-drive] .network-status { padding: 6px 8px; margin-bottom: 4px; font-size: .875rem; }
+  [data-live-drive] .drive-heading:not(:has(button)) { display: none; }
   [data-live-drive] .app-header { position: static; }
   [data-live-drive] .back-button { margin-bottom: 0; }
 }

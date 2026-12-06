@@ -26,6 +26,8 @@
 
 ### STEP 17-B 실제 스마트폰 및 주행 검증
 
+2차 실기기 결과를 바탕으로 Stitch 주행 A–E 상태와 GPS 초기 매칭을 재점검했다. [화면별 구현 점검표](design/STITCH_SCREEN_AUDIT.md)와 [모의 주행 검증 결과](TEST_REPORT.md#preview-iphone-재검증-추가-결과)를 참조한다. 별도 Preview에서 iPhone GPS·TMAP Vector 지도·음성 출력을 다시 확인하기 전까지 진행 중이다.
+
 iPhone Safari에서 Production 실기기 검증을 진행했으며, GPS·지도·음성·주행 레이아웃 수정 및 iPhone 재검증을 진행 중이다. 수정본은 별도 Preview에서 검증한다. 실기기 결과는 사용자가 직접 제공하며, 검증이 끝날 때까지 [Production 운영 주소](https://r-d-n.vercel.app/)는 테스트용 MVP로 관리한다. [오류별 검증 기록](TEST_REPORT.md#step-17-b-iphone-safari-오류-조치)
 
 - 이번 오류 수정본의 Preview를 준비한 뒤, iPhone 재검증 결과를 받기까지 추가 개발과 재배포를 보류한다.

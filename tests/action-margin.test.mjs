@@ -120,6 +120,18 @@ test("recorded GPS sequence holds position while stopped, rejects jumps and requ
   assert.equal(advanceDrive(route, poor, null, poor.timestamp).status, "weak");
 });
 
+test("valid unmatched GPS samples can establish direction before the first route match", () => {
+  const route = parse(line(0, 4, { distance: 360 }), line(4, 0, { distance: 360 }));
+  const first = { ...driveFix(1, 0), heading: null, speed: null };
+  const next = { ...driveFix(1.25, 2), heading: null, speed: null };
+  assert.equal(advanceDrive(route, first, null, first.timestamp).status, "unmatched");
+  assert.equal(advanceDrive(route, next, null, next.timestamp).status, "unmatched");
+  const result = advanceDrive(route, next, null, next.timestamp, first);
+  assert.equal(result.status, "tracking");
+  assert.ok(result.progress.match.distanceMeters < 360);
+  assert.equal(advanceDrive(route, { ...next, accuracy: 31 }, null, next.timestamp, first).status, "weak");
+});
+
 test("speech stages advance once and verified unprotected left shares the general turn identity", () => {
   const route = parse(line(0, 2, { distance: 180, time: 18 }), point(2, 12),
     line(2, 4, { distance: 180, time: 18 }), point(4, 201));
