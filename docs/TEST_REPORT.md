@@ -71,6 +71,12 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 
 ### Preview iPhone 재검증 추가 결과
 
+- 타사 지도에 TMAP 경로를 표시할 수 있다는 사용자 확인에 따라 Preview 앱에 MapLibre GL JS 6.21.0과 OpenFreeMap을 연결했다. TMAP Vector 설정이 있으면 우선 사용한다. 해당 설정을 사용할 수 없거나 SDK가 실패하면 OpenFreeMap으로 전환하며, OpenFreeMap 초기화 실패 시 TMAP 정적 지도를 제공한다. 지도 제공자 표기를 유지하고, 기존 TMAP 검색·경로 요청 및 GPS 매칭을 재사용한다. 모의 GPS나 경로는 Preview 코드에 포함하지 않았다.
+- 배포용 빌드의 로컬 실행에서 390×844 모바일 Edge, 기기 픽셀 비율 2, CPU 4배 제한을 적용했다. 실제 OpenFreeMap 도로 타일 4건과 Next.js 빌드 워커를 확인했다. 첫 페이지 탐색부터 지도 준비까지 2.32초였다. 연속 모의 GPS 12건의 입력에서 마커 변경 후 두 번째 애니메이션 프레임까지 중앙값 33ms, 95백분위 45ms가 걸렸다. 중심 추적·90° 방향 전환·전체 경로 보기와 복귀·GPS 정확도 저하 시 마커 해제·야간 스타일 로드·정적 대체를 확인했다. 정상 시 TMAP 정적 지도 요청과 브라우저 콘솔 오류는 0건이었다.
+- 결과는 테스트 PC의 네트워크·GPU와 소프트웨어 렌더링에 종속된다. iPhone Safari의 추적 지연, 장거리 경로 및 여러 지역의 타일 품질은 미검증이며 Preview에서 추가 확인한다. 출발·목적지, 경로선과 GPS는 브라우저에서 렌더링한다. 베이스맵 타일은 화면 범위에 따라 공개 제공자로 요청한다. [OpenFreeMap 연동 가이드](https://openfreemap.org/quick_start/) · [MapLibre Next.js 설치 방식](https://maplibre.org/maplibre-gl-js/docs/)
+
+- 대체 벡터 지도 검증. 운영 앱과 분리된 로컬 테스트에서 MapLibre GL JS 6.21.0과 실제 OpenFreeMap Liberty 벡터 타일을 사용했다. 모의 경로와 GPS만 입력했으며, 기존 R.D.N의 주행 엔진과 경로 진행 계산을 재사용했다. 모바일 Edge 390×844에서 실제 도로 레이어, 경로선, 차량 마커, 방향 90°→0° 및 중심 추적, 수동 추적 해제·복귀, 확대, 약한 GPS에서 마커·중심 갱신 중지, 신규 모의 경로선 교체를 검증했다. 성공한 벡터 타일 응답 4건과 콘솔 오류 없음도 확인했다. TMAP·카카오맵 API 요청은 없었다. 실제 iPhone 동작, 타일 운영 품질 및 TMAP 경로의 타사 지도 표시 조건은 미검증이며, 프로젝트 런타임과 배포는 변경하지 않았다. [MapLibre 지도 API](https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/) · [OpenFreeMap 연동 가이드](https://openfreemap.org/quick_start/)
+
 - Vector JS 샘플의 `Click` 이벤트 좌표는 `evt.data.lngLat`이며, 확대 상태는 `Zoom`, 지도 직접 조작은 `DragStart`를 사용한다. 공식 `ROAD`/ `NIGHT`를 앱 주간·야간·시스템 설정에 연결했다. 주행 중 ‘전체 경로 보기’는 사용자가 선택했을 때만 경로 범위로 이동하고, ‘차량 위치 따라가기’로 GPS 추적을 재개할 수 있다. 서버 키 분리와 정적 지도 정책은 유지한다. [지도 이벤트](https://tmapapi.tmapmobility.com/webv3VSM/sample/webSample03.html) · [지도 종류](https://tmapapi.tmapmobility.com/webv3VSM/sample/webSample93.html)
 
 - TMAP Vector JS 공식 예제의 일반 `appKey`와 `map.on("ConfigLoad", ...)`를 확인했다. SDK 준비 이벤트 뒤에 경로선·마커·지도 조작을 활성화하고, 이벤트가 제한 시간 안에 오지 않으면 정적 지도로 전환한다. 두 경로와 GPS 재탐색 흐름을 SDK 대역으로 검증했다. R.D.N의 브라우저 지도 키 분리는 서버 키 보호 정책이며, 공식 예제에 별도 키 종류 요구는 없다. 실제 지도는 승인된 구성으로 재검증해야 한다. [TMAP Vector JS 시작하기](https://tmapapi.tmapmobility.com/main.html#webv3VSM/guide/webGuide.sample1)
