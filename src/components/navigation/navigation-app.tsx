@@ -17,6 +17,7 @@ import { routeUseLimitMs, type MergeAnalysis } from "@/lib/route-traffic";
 import { RouteConditionsPanel, type ConditionView } from "./route-conditions-panel";
 import { Button, Icon } from "./ui";
 import { LiveDrive, type VehicleView } from "./live-drive";
+import { locationAccuracy, locationErrorStatus, locationOptions } from "@/lib/browser-location";
 import type { GpsFix } from "@/lib/live-navigation";
 import type { RerouteResult } from "@/lib/reroute-policy";
 import { appFetch, networkMessage, useNetworkHealth } from "@/lib/browser-network";
@@ -293,11 +294,11 @@ export function NavigationApp() {
     setLocating(true);
     const job = new AbortController();
     locationJob.current = job;
-    const requestedAt = Date.now();
     navigator.geolocation.getCurrentPosition(async ({ coords, timestamp }) => {
       if (job.signal.aborted) return;
       const point = readCoordinates(coords.latitude, coords.longitude);
-      if (!point || timestamp < requestedAt || Date.now() - timestamp > initialActionMargin.gpsMaxAgeMs) {
+      if (!point || !Number.isFinite(timestamp) || Date.now() - timestamp > initialActionMargin.gpsMaxAgeMs
+        || timestamp > Date.now() + 1000) {
         cancelLocation();
         setStatus("");
         setError("위치 좌표를 확인할 수 없어요. 출발지를 직접 검색해 주세요.");
@@ -309,7 +310,7 @@ export function NavigationApp() {
         address = place?.address ?? "";
       } catch { /* Preserve the browser location when address lookup fails. */ }
       if (job.signal.aborted) return;
-      const accuracy = Number.isFinite(coords.accuracy) && coords.accuracy >= 0 ? coords.accuracy : undefined;
+      const accuracy = locationAccuracy(coords.accuracy) ?? undefined;
       const place = { id: `gps:${point.lat}:${point.lon}`, name: "현재 위치", address, coordinates: point, accuracy };
       setFields((current) => ({ ...current, origin: { mode: "poi", query: place.name, place } }));
       setMapFocus("origin");
@@ -322,10 +323,11 @@ export function NavigationApp() {
       if (job.signal.aborted) return;
       cancelLocation();
       setStatus("");
-      setError(code === 1 ? "위치 권한이 거부됐어요. 브라우저에서 권한을 허용하거나 출발지를 검색해 주세요."
-        : code === 3 ? "위치 조회 시간이 초과됐어요. 다시 시도하거나 출발지를 검색해 주세요."
+      const reason = locationErrorStatus(code);
+      setError(reason === "denied" ? "브라우저가 위치 접근을 거부했어요. 사이트와 iPhone의 위치 설정을 확인한 뒤 ‘현재 위치’를 다시 누르세요."
+        : reason === "timeout" ? "위치 조회 시간이 초과됐어요. 다시 시도하거나 출발지를 검색해 주세요."
           : "현재 위치를 찾을 수 없어요. 위치 서비스 상태를 확인해 주세요.");
-    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+    }, locationOptions);
   }
 
   function openSettings() {
@@ -352,10 +354,11 @@ export function NavigationApp() {
   const title = {
     home: "편한 길 찾기", compare: "경로 비교", detail: "경로 상세", settings: "운전자 설정", drive: "경로 안내 미리보기",
   }[screen];
+  const showingLiveDrive = screen === "drive" && liveDrive;
 
   return (
     <div className="navigation-app" data-theme={theme} data-screen={screen}
-      data-map-expanded={mapExpanded || undefined} data-live-drive={screen === "drive" && liveDrive || undefined}>
+      data-map-expanded={mapExpanded || undefined} data-live-drive={showingLiveDrive || undefined}>
       <header className="app-header">
         <div className="header-inner">
           <button type="button" className="brand" onClick={() => navigate("home")} aria-label="R.D.N 메인 화면">
@@ -390,10 +393,10 @@ export function NavigationApp() {
             )}><Icon name="back" size={17} />이전 화면</Button>}
             <h1 id="screen-title" ref={heading} tabIndex={-1}>{screen === "drive" && liveDrive ? "실시간 주행" : title}</h1>
             {screen === "home" && <p>장소명, 주소 또는 WGS84 좌표로 전국의 출발지와 목적지를 찾으세요.</p>}
-            {(screen === "compare" || screen === "detail" || screen === "drive") &&
+            {(screen === "compare" || screen === "detail" || (screen === "drive" && !showingLiveDrive)) &&
               <p>{origin?.name} <span aria-hidden="true">→</span> {destination?.name} · TMAP 자동차 경로</p>}
           </div>
-          <div className="coverage"><Icon name="pin" size={18} />{serviceArea.label}</div>
+          {!showingLiveDrive && <div className="coverage"><Icon name="pin" size={18} />{serviceArea.label}</div>}
         </div>
         <p role="status" className={status ? "status-message" : "sr-only"}>{status}</p>
 
@@ -510,11 +513,9 @@ export function NavigationApp() {
                 route={screen === "home" ? null : route}
                 vehicle={screen === "drive" && liveDrive ? vehicle : null} followVehicle={liveDrive && followVehicle}
                 onMapInteraction={liveDrive ? stopFollowing : undefined}
+                onResumeFollow={screen === "drive" && liveDrive ? () => setFollowVehicle(true) : undefined}
                 hotspots={(screen === "detail" || (screen === "drive" && Boolean(rerouteOrigin)))
                   && currentHotspots?.status === "ready" ? currentHotspots.result.groups : undefined} />
-              {screen === "drive" && liveDrive && <Button aria-pressed={followVehicle} onClick={() => setFollowVehicle((value) => !value)}>
-                {followVehicle ? "지도 자동 추적 끄기" : "차량 위치 다시 따라가기"}
-              </Button>}
             </div>
           </div>
         )}

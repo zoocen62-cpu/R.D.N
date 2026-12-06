@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toWebMercator } from "@/lib/map-geometry";
 import { formatCoordinates, type Coordinates } from "@/lib/places";
 import { loadVectorSdk, pointFromClick, toLatLng, type Marker, type Polyline, type VectorMap, type VectorSdk } from "@/lib/tmap/vector-sdk";
@@ -72,12 +72,13 @@ type Props = {
   completedPaths: readonly (readonly Coordinates[])[];
   onMapInteraction?: () => void;
   hotspots?: HotspotGroup[];
+  driving?: boolean;
   onUnavailable: () => void;
 };
 
 export function VectorMapView({
   browserKey, focused, origin, destination, routePaths, vehiclePosition, vehicleHeading, followVehicle, completedPaths, onMapInteraction, hotspots,
-  onUnavailable,
+  onUnavailable, driving,
 }: Props) {
   const elementId = `tmap-${useId().replaceAll(/[^a-z0-9_-]/gi, "")}`;
   const container = useRef<HTMLDivElement>(null);
@@ -85,6 +86,7 @@ export function VectorMapView({
   const [ready, setReady] = useState(false);
   const [clicked, setClicked] = useState<Coordinates | null>(null);
   const [viewZoom, setViewZoom] = useState(defaultZoom);
+  const followingVehicle = useEffectEvent(() => Boolean(followVehicle && vehiclePosition));
 
   useEffect(() => {
     let mounted = true;
@@ -155,9 +157,8 @@ export function VectorMapView({
     if (ready && current && followVehicle && vehiclePosition) {
       current.map.setCenter(toLatLng(current.sdk, vehiclePosition));
       if (current.map.getZoom() < placeZoom) current.map.setZoom(placeZoom);
-      if (vehicleHeading != null) current.map.setBearing?.(vehicleHeading);
     }
-    if (ready && current && !followVehicle) current.map.setBearing?.(0);
+    if (ready && current) current.map.setBearing?.(followVehicle && vehiclePosition ? vehicleHeading ?? 0 : 0);
   }, [ready, followVehicle, vehiclePosition, vehicleHeading]);
 
   useEffect(() => {
@@ -169,7 +170,7 @@ export function VectorMapView({
     current.lines = paths.map((path) => new sdk.Polyline({
       path, strokeColor: "#008a63", strokeWeight: 6, strokeOpacity: 0.9, map,
     }));
-    if (paths.length) {
+    if (paths.length && !followingVehicle()) {
       const first = paths[0][0];
       const bounds = new sdk.LatLngBounds(first, first);
       paths.forEach((path) => path.forEach((point) => bounds.extend(point)));
@@ -208,7 +209,7 @@ export function VectorMapView({
         if (direction > 0) instance.current?.map.zoomIn();
         else instance.current?.map.zoomOut();
       }} />
-      {ready && <div className="map-label vector-map-readout" aria-live="polite">
+      {ready && !driving && <div className="map-label vector-map-readout" aria-live="polite">
         <span>확대 단계 {viewZoom}</span>
         {clicked && projected && <>
           <span>클릭한 좌표 · WGS84 {formatCoordinates(clicked)}</span>

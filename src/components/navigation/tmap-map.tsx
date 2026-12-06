@@ -21,6 +21,7 @@ type MapProps = {
   vehicle?: VehicleView | null;
   followVehicle?: boolean;
   onMapInteraction?: () => void;
+  onResumeFollow?: () => void;
   hotspots?: HotspotGroup[];
 };
 
@@ -133,15 +134,17 @@ function StaticMapView({ place, paths, hotspots, vehicle, completed, onMapIntera
         onMapInteraction?.();
         setZoomOffset(Math.max(6, Math.min(19, zoom + direction)) - baseZoom);
       }} />
-      {onMapInteraction && !viewport?.clipped && <p className="map-label static-extent">정적 지도 · 차량 위치만 갱신</p>}
+      {onMapInteraction && !viewport?.clipped && <p className="map-label static-extent">정적 지도 · 화면 자동 추적 미지원</p>}
     </>
   );
 }
 
-export function TmapMap({ origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, hotspots }: MapProps) {
-  const [state, setState] = useState<{ key: string | null } | null>(null);
+export function TmapMap({ origin, destination, focused, onFocus, route, vehicle, followVehicle, onMapInteraction, onResumeFollow, hotspots }: MapProps) {
+  const [state, setState] = useState<{ key: string | null; reason?: string } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const driving = Boolean(onResumeFollow);
   const [hiddenProducts, setHiddenProducts] = useState<HotspotProduct[]>([]);
-  const markSdkUnavailable = useCallback(() => setState({ key: null }), []);
+  const markSdkUnavailable = useCallback(() => setState({ key: null, reason: "sdk_failed" }), []);
   const place = (focused === "origin" ? origin ?? destination : destination ?? origin);
   const paths = useMemo(() => route ? route.segments.map((segment) => segment.coordinates) : emptyRoute, [route]);
   const meters = vehicle?.meters;
@@ -155,11 +158,13 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/tmap", { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("Map configuration unavailable");
       const config = await response.json();
-      if (!controller.signal.aborted) setState({ key: typeof config.browserKey === "string" ? config.browserKey : null });
-    }).catch(() => { if (!controller.signal.aborted) setState({ key: null }); });
+      if (!controller.signal.aborted) setState({ key: typeof config.browserKey === "string" ? config.browserKey : null,
+        reason: config.vectorStatus });
+    }).catch(() => { if (!controller.signal.aborted) setState({ key: null, reason: "config_failed" }); });
     return () => controller.abort();
-  }, []);
+  }, [retry]);
 
   return (
     <>
@@ -169,12 +174,27 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
             ? <VectorMapView browserKey={state.key} focused={place?.coordinates ?? null}
               origin={origin?.coordinates ?? null} destination={destination?.coordinates ?? null}
               routePaths={paths} vehiclePosition={vehicle?.fix} vehicleHeading={vehicle?.fix.heading} followVehicle={followVehicle}
-              completedPaths={completed} onMapInteraction={onMapInteraction} hotspots={visibleHotspots}
+              completedPaths={completed} onMapInteraction={onMapInteraction} hotspots={visibleHotspots} driving={driving}
               onUnavailable={markSdkUnavailable} />
             : <StaticMapView key={staticKey} place={place} paths={paths} completed={completed} vehicle={vehicle}
               onMapInteraction={onMapInteraction} hotspots={visibleHotspots} />}
         <div className="live-map-title map-label"><Icon name="map" size={17} />{state && !state.key ? "TMAP 정적 지도" : "TMAP 지도"}</div>
+        {driving && state?.key && <Button className="drive-map-follow" aria-pressed={followVehicle}
+          onClick={followVehicle ? onMapInteraction : onResumeFollow}>
+          {followVehicle ? "자동 추적 끄기" : "차량 위치 따라가기"}
+        </Button>}
       </section>
+      {driving && state && !state.key && <details className="route-data drive-map-status">
+        <summary>지도 연결 상태</summary>
+        <p>{state.reason === "unconfigured" ? "이 배포에서 브라우저용 지도 키를 사용할 수 없어요."
+          : state.reason === "origin_not_allowed" ? "현재 주소는 동적 지도 허용 목록에 없어요."
+            : state.reason === "sdk_failed" ? "TMAP 동적 지도 SDK를 불러오거나 초기화할 수 없어요."
+              : "동적 지도 설정을 확인할 수 없어요."}</p>
+        {(state.reason === "sdk_failed" || state.reason === "config_failed") && <Button onClick={() => {
+          setState(null);
+          setRetry((value) => value + 1);
+        }}>동적 지도 다시 확인</Button>}
+      </details>}
       {!!shownProducts.length && <fieldset className="map-point-tools">
         <legend>과거 사고다발지역 표시 유형</legend>
         {shownProducts.map((product) => <label key={product}>
@@ -183,12 +203,12 @@ export function TmapMap({ origin, destination, focused, onFocus, route, vehicle,
           <span style={{ color: hotspotProducts[product].color }}> ■ {hotspotProducts[product].label} </span>
         </label>)}
       </fieldset>}
-      <div className="map-point-tools">
+      {!driving && <div className="map-point-tools">
         {origin && <Button onClick={() => { onMapInteraction?.(); onFocus("origin"); }} aria-pressed={focused === "origin"}>A · 출발지</Button>}
         {destination && <Button onClick={() => { onMapInteraction?.(); onFocus("destination"); }} aria-pressed={focused === "destination"}>B · 목적지</Button>}
         {place && <p className="map-caption">선택 지점 · {place.name} · 위도, 경도 {formatCoordinates(place.coordinates)}</p>}
         {state && !state.key && !route && <p className="map-caption">정적 지도에서는 선택한 지점의 마커를 볼 수 있어요.</p>}
-      </div>
+      </div>}
     </>
   );
 }

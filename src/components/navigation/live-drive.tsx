@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { analyzeDrivingEvents, initialActionMargin } from "@/lib/action-margin";
 import { formatDistance, formatDuration, type CarRoute } from "@/lib/car-routes";
 import { advanceDrive, claimDriveCue, nextDriveCue, remainingDrive, type DriveProgress, type GpsFix } from "@/lib/live-navigation";
-import { formatCoordinates, readCoordinates } from "@/lib/places";
+import { readCoordinates } from "@/lib/places";
+import { locationAccuracy, locationErrorStatus, locationOptions } from "@/lib/browser-location";
 import { assessDeparture, departureThresholds, type DepartureEvidence } from "@/lib/route-departure";
 import { rerouteAllowance, reroutePolicy, type RerouteMode, type RerouteResult } from "@/lib/reroute-policy";
 import { coordinateGapMeters } from "@/lib/route-position";
@@ -13,7 +14,7 @@ import { useTrafficState } from "./route-conditions-panel";
 import { Button, Icon, Metric } from "./ui";
 
 export type VehicleView = { fix: GpsFix; meters: number | null };
-type Status = "idle" | "waiting" | "tracking" | "arrived" | "denied" | "unavailable" | "stale" | "weak" | "jump" | "unmatched" | "hidden" | "offline";
+type Status = "idle" | "waiting" | "tracking" | "arrived" | "denied" | "unavailable" | "timeout" | "stale" | "weak" | "jump" | "unmatched" | "hidden" | "offline";
 const statusText: Record<Status, string> = {
   idle: "주행 시작을 누르면 위치 권한을 요청해요.",
   waiting: "새 GPS 위치를 기다리고 있어요.",
@@ -21,6 +22,7 @@ const statusText: Record<Status, string> = {
   arrived: "목적지에 도착했어요.",
   denied: "위치 권한이 필요해요. 브라우저 설정에서 허용한 뒤 다시 시작하세요.",
   unavailable: "GPS를 받을 수 없어요. 보안 연결과 기기의 위치 설정을 확인하세요.",
+  timeout: "GPS 위치 요청 시간이 초과됐어요. 새 위치를 기다리고 있어요.",
   stale: "새 위치가 들어오지 않아요. 터널이나 신호 수신이 어려운 곳에서는 안내가 일시 중지돼요.",
   weak: "GPS 정확도가 낮아 경로 진행과 음성 안내를 일시 중지했어요.",
   jump: "GPS 위치가 갑자기 바뀌어 다음 측정을 기다리고 있어요.",
@@ -58,10 +60,12 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
   const manualAction = useRef<(() => void) | null>(null);
   const [tracked, setProgress] = useState<{ route: CarRoute; progress: DriveProgress } | null>(null);
   const progress = tracked?.route === route ? tracked.progress : null;
-  const [lastFix, setLastFix] = useState<GpsFix | null>(null);
+  const [gpsSample, setGpsSample] = useState<{ timestamp: number; accuracy: number | null; intervalMs: number | null } | null>(null);
   const [capabilities, setCapabilities] = useState({ speech: false, wake: false, korean: "checking" });
   const [voice, setVoice] = useState(false);
   const [voiceError, setVoiceError] = useState(false);
+  const [voiceTest, setVoiceTest] = useState<"waiting" | "started" | "failed" | null>(null);
+  const voiceTestActive = useRef(false);
   const [volume, setVolume] = useState(.8);
   const [keepAwake, setKeepAwake] = useState(true);
   const [awake, setAwake] = useState(false);
@@ -85,7 +89,11 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     };
     const timer = setTimeout(check, 0);
     engine?.addEventListener("voiceschanged", check);
-    return () => { clearTimeout(timer); engine?.removeEventListener("voiceschanged", check); };
+    return () => {
+      clearTimeout(timer);
+      engine?.removeEventListener("voiceschanged", check);
+      engine?.cancel();
+    };
   }, []);
 
   useEffect(() => {
@@ -99,8 +107,6 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     let rejoin: { startedAt: number; lastAt: number; count: number } | null = null;
     let manualAnchor: GpsFix | null = null;
     let manualFix: GpsFix | null = null;
-    let permission: PermissionStatus | undefined;
-    let disposed = false;
     history.current.clear();
     lastSpoken.current = -Infinity;
     function cancelReroute() {
@@ -156,7 +162,9 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
       setStatus(reason);
       setProgress(null);
       onVehicle(null);
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if ((!voiceTestActive.current || reason === "hidden" || reason === "offline") && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     }
     function restart() {
       stopWatch();
@@ -169,9 +177,13 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
       pause("waiting");
       const currentEpoch = epoch;
       const foregroundAt = Date.now();
+      let lastTimestamp: number | null = null;
       watch = navigator.geolocation.watchPosition(({ coords, timestamp }) => {
         if (epoch !== currentEpoch) return;
-        if (timestamp < foregroundAt) return;
+        if (!Number.isFinite(timestamp) || timestamp < foregroundAt || (lastTimestamp !== null && timestamp <= lastTimestamp)) return;
+        setGpsSample({ timestamp, accuracy: locationAccuracy(coords.accuracy),
+          intervalMs: lastTimestamp === null ? null : timestamp - lastTimestamp });
+        lastTimestamp = timestamp;
         clearTimeout(expiry);
         const point = readCoordinates(coords.latitude, coords.longitude);
         if (!point) {
@@ -184,7 +196,6 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
         setStatus(result.status);
         if (result.status === "tracking" || result.status === "arrived") {
           previous = result.progress;
-          setLastFix(previous.fix);
           if (invalidatedRoute.current === route) {
             if (!rejoin || timestamp - rejoin.lastAt > 6_000) rejoin = { startedAt: timestamp, lastAt: timestamp, count: 1 };
             else if (timestamp - rejoin.lastAt >= 1000) rejoin = { ...rejoin, lastAt: timestamp, count: rejoin.count + 1 };
@@ -216,7 +227,6 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
           if (previous) previous = { ...previous, arrivalFixes: 0 };
           pause(result.status);
           if (result.status === "unmatched") {
-            setLastFix(result.fix);
             onVehicle({ fix: result.fix, meters: null });
             departure = assessDeparture(route, result.fix, departure, previous?.match);
             if (departure.state === "confirmed") {
@@ -255,34 +265,20 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
         previous = null;
         cancelReroute();
         setRerouteStatus((state) => state === "loading" || state === "checking" ? "idle" : state);
-        pause(error.code === 1 ? "denied" : "unavailable");
-        if (error.code === 1) setRunning(false);
-      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 });
-      expiry = setTimeout(() => pause("stale"), initialActionMargin.gpsMaxAgeMs);
+        const reason = locationErrorStatus(error.code);
+        pause(reason);
+        if (reason === "denied") setRunning(false);
+      }, locationOptions);
     }
     function hide() { stopWatch(); previous = null; pause("hidden"); }
     function restore(event: PageTransitionEvent) { if (event.persisted || watch === undefined) restart(); }
-    function permissionChanged() {
-      if (permission?.state !== "denied") return;
-      stopWatch();
-      pause("denied");
-      setRunning(false);
-    }
     restart();
-    void navigator.permissions?.query({ name: "geolocation" }).then((value) => {
-      if (disposed) return;
-      permission = value;
-      permissionChanged();
-      value.addEventListener("change", permissionChanged);
-    }).catch(() => undefined);
     document.addEventListener("visibilitychange", restart);
     window.addEventListener("pagehide", hide);
     window.addEventListener("pageshow", restore);
     window.addEventListener("online", restart);
     window.addEventListener("offline", restart);
     return () => {
-      disposed = true;
-      permission?.removeEventListener("change", permissionChanged);
       stopWatch();
       document.removeEventListener("visibilitychange", restart);
       window.removeEventListener("pagehide", hide);
@@ -353,7 +349,7 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     ? new Date(progress.fix.timestamp + remaining.seconds * 1000).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null;
 
   useEffect(() => {
-    if (!voice || !capabilities.speech || !volume || document.hidden || !navigator.onLine) return;
+    if (!voice || !capabilities.speech || !volume || document.hidden || !navigator.onLine || voiceTestActive.current) return;
     if (status === "arrived" && !arrivalSpoken.current) {
       arrivalSpoken.current = true;
       speak("목적지에 도착했습니다.", volume, () => setVoiceError(true));
@@ -374,24 +370,40 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     history.current.clear();
     lastSpoken.current = -Infinity;
     arrivalSpoken.current = false;
-    setLastFix(null);
+    setGpsSample(null);
     setRerouteStatus("idle");
     setProgress(null);
     setStatus("waiting");
     setRunning(true);
+    if (voice && volume) playVoiceTest();
+    else if (voiceTestActive.current) {
+      voiceTestActive.current = false;
+      window.speechSynthesis.cancel();
+    }
   }
 
   function toggleVoice() {
     setVoiceError(false);
     setVoice(!voice);
     if (voice) window.speechSynthesis.cancel();
-    else if (volume) speak("한국어 음성 안내를 켰습니다.", volume, () => setVoiceError(true));
+    else if (volume) playVoiceTest();
+  }
+
+  function playVoiceTest() {
+    setVoiceError(false);
+    setVoiceTest("waiting");
+    voiceTestActive.current = true;
+    speak("R.D.N 음성 안내를 시작합니다", volume, () => {
+      voiceTestActive.current = false;
+      setVoiceTest("failed");
+    }, () => setVoiceTest("started"), () => { voiceTestActive.current = false; });
   }
 
   return <section className="surface drive-panel" role="region" aria-label="실시간 GPS 주행">
     <div className="drive-guidance">
-    <div className="drive-heading"><h2>실시간 GPS 주행</h2>
-      {running && <Button onClick={toggleDrive}>주행 종료</Button>}
+    <div className="drive-heading"><h2>실시간 주행</h2>
+      {running ? <Button onClick={toggleDrive}>주행 종료</Button>
+        : <Button variant="primary" onClick={toggleDrive}>{status === "idle" ? "GPS 주행 시작" : "GPS 주행 다시 시작"}</Button>}
     </div>
     <div className={`turn-card ${cue?.emphasis ? "drive-caution" : ""}`}>
       <span className="turn-icon" aria-hidden="true">{cue?.emphasis === "unprotected_left" ? "↰" :
@@ -406,6 +418,11 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
     {displayedReroute !== "idle" && <p role="status" className="drive-reroute">{rerouteText[displayedReroute]}</p>}
     </div>
     <div className="drive-trip">
+    <dl className="route-metrics drive-summary">
+      <Metric label="남은 거리">{remaining ? formatDistance(Math.round(remaining.remainingMeters)) : "확인 중"}</Metric>
+      <Metric label="남은 시간">{remaining?.seconds != null ? formatDuration(Math.ceil(remaining.seconds)) : "확인 중"}</Metric>
+      <Metric label="예상 도착">{eta ?? "확인 중"}</Metric>
+    </dl>
     {referenceOnly && running && counts.auto >= reroutePolicy.maxAutomatic && <Button disabled={!manualReady}
       onClick={() => manualAction.current?.()}>현재 위치에서 직접 재탐색</Button>}
     {referenceOnly && counts.manual >= reroutePolicy.maxManual && <p className="muted">이 주행 화면의 수동 재탐색 한도에도 도달했어요.</p>}
@@ -414,27 +431,26 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
       <p>자동 시도 {counts.auto}회 · 수동 시도 {counts.manual}회 · 실패 {counts.failures}회</p>
       <p>확인된 TMAP 요청 {counts.upstream}건{counts.unknown > 0 ? ` · 공급자 요청 건수를 확인하지 못한 시도 ${counts.unknown}회` : ""}</p>
     </details>}
-    <dl className="route-metrics">
-      <Metric label="주행 완료">{progress ? formatDistance(Math.round(progress.match.distanceMeters)) : "확인 중"}</Metric>
-      <Metric label="남은 거리">{remaining ? formatDistance(Math.round(remaining.remainingMeters)) : "확인 중"}</Metric>
-      <Metric label="예상 남은 시간">{remaining?.seconds != null ? formatDuration(Math.ceil(remaining.seconds)) : "확인 중"}</Metric>
-      <Metric label="예상 도착시각">{eta ?? "확인 중"}</Metric>
-      <Metric label="GPS 속도">{status === "tracking" && progress?.fix.speed != null ? `${Math.round(progress.fix.speed * 3.6)} km/h` : "미확인"}</Metric>
-      <Metric label="진행 방향">{status === "tracking" && progress?.fix.heading != null ? `${Math.round(progress.fix.heading) % 360}°` : "미확인"}</Metric>
-    </dl>
-    {lastFix && <p className="drive-location">{status === "tracking" || status === "unmatched" ? "현재 GPS 측정" : "마지막 GPS 측정"}
-      {" · "}{formatCoordinates(lastFix)} · 오차 약 {Math.round(lastFix.accuracy)} m
-      {" · "}{new Date(lastFix.timestamp).toLocaleTimeString("ko-KR")}</p>}
-    {remaining && <p className="muted">{remaining.missingTiming ? "누락된 구간 시간이 있어 전체 경로 시간을 남은 거리 비율로 추정했어요."
-      : "남은 경로 구간의 TMAP 예상 소요시간을 합산했어요."} 교통 기준은 경로 조회 시점이에요.</p>}
     <div className="route-preview-controls">
-      {!running && <Button variant="primary" onClick={toggleDrive}>{status === "idle" ? "GPS 주행 시작" : "GPS 주행 다시 시작"}</Button>}
       {(!running || status === "arrived") && <Button onClick={onExit}>경로 안내 미리보기</Button>}
     </div>
     <div className="drive-options">
-      <Button disabled={!capabilities.speech || (!voice && capabilities.korean === "missing")} aria-pressed={voice} onClick={toggleVoice}>
+      <Button disabled={!capabilities.speech} aria-pressed={voice} onClick={toggleVoice}>
         {capabilities.speech ? (voice ? "음성 끄기" : "한국어 음성 켜기") : "음성 합성 미지원"}
       </Button>
+      {!running && <Button disabled={!capabilities.speech || !volume} onClick={playVoiceTest}>한국어 음성 테스트</Button>}
+    </div>
+    {voiceTest && <p role="status" className="muted">{voiceTest === "started" ? "브라우저에서 음성 재생을 시작했어요."
+      : voiceTest === "failed" ? "한국어 음성을 재생할 수 없어요. 화면 안내를 사용하세요." : "기기의 음성 응답을 기다리고 있어요."}</p>}
+    <details className="route-data">
+      <summary>주행 설정 및 GPS 상태</summary>
+      <p className="muted">GPS 정확도 기준 {initialActionMargin.gpsAccuracyMeters}m · 최대 측정 나이 {initialActionMargin.gpsMaxAgeMs / 1000}초</p>
+      {gpsSample && <p className="muted">최근 측정 오차 {gpsSample.accuracy === null ? "미확인" : `약 ${gpsSample.accuracy}m`}
+        {" · "}{new Date(gpsSample.timestamp).toLocaleTimeString("ko-KR")}
+        {gpsSample.intervalMs !== null && ` · 이전 측정 후 ${(gpsSample.intervalMs / 1000).toFixed(1)}초`}</p>}
+      {remaining && <p className="muted">{remaining.missingTiming ? "누락된 구간 시간이 있어 전체 경로 시간을 남은 거리 비율로 추정했어요."
+        : "남은 경로 구간의 TMAP 예상 소요시간을 합산했어요."} 교통 기준은 경로 조회 시점이에요.</p>}
+      <div className="drive-options">
       <label>음성 볼륨 <input type="range" min="0" max="1" step=".1" value={volume} disabled={!capabilities.speech}
         onChange={(event) => { const value = Number(event.target.value); setVolume(value); if (!value) window.speechSynthesis.cancel(); }} /> {Math.round(volume * 100)}%</label>
       <label><input type="checkbox" checked={keepAwake} disabled={!capabilities.wake}
@@ -442,11 +458,12 @@ export function LiveDrive({ route, merges, notices, onVehicle, onExit, onReroute
       <span className="muted">{!capabilities.wake ? "화면 유지 미지원" : running && keepAwake
         ? (awake ? "화면 유지 중" : wakeLimited ? "브라우저가 화면 유지를 제한했어요." : "화면 유지 대기 중") : ""}</span>
     </div>
-    {capabilities.speech && capabilities.korean !== "available" && <p className="muted">
+      {capabilities.speech && capabilities.korean !== "available" && <p className="muted">
       {capabilities.korean === "missing" ? "기기의 음성 목록에 한국어가 없어요. 화면 안내를 사용할 수 있어요." : "기기의 한국어 음성 지원을 아직 확인하지 못했어요."}
     </p>}
-    {voiceError && <p className="muted" role="status">기기에서 한국어 음성을 재생할 수 없어요. 화면 안내를 확인하세요.</p>}
     <p className="muted">화면을 켜고 이 탭을 표시해 주세요. 백그라운드에서는 위치와 음성이 중단될 수 있어요.</p>
+    </details>
+    {voiceError && <p className="muted" role="status">기기에서 한국어 음성을 재생할 수 없어요. 화면 안내를 확인하세요.</p>}
     </div>
   </section>;
 }
@@ -455,16 +472,20 @@ function isKorean(voice: SpeechSynthesisVoice) {
   return /^ko(?:[-_]|$)/i.test(voice.lang);
 }
 
-function speak(text: string, volume: number, onError: () => void) {
+function speak(text: string, volume: number, onError: () => void, onStart?: () => void, onEnd?: () => void) {
   const engine = window.speechSynthesis;
   const voices = engine.getVoices();
   const korean = voices.filter(isKorean);
-  if (voices.length && !korean.length) { onError(); return; }
   engine.cancel();
   const item = new SpeechSynthesisUtterance(text);
   item.lang = "ko-KR";
   item.volume = volume;
   item.voice = korean.find((voice) => voice.localService) ?? korean[0] ?? null;
-  item.onerror = (event) => { if (event.error !== "canceled" && event.error !== "interrupted") onError(); };
-  engine.speak(item);
+  item.onstart = () => onStart?.();
+  item.onend = () => onEnd?.();
+  item.onerror = (event) => {
+    if (event.error === "canceled" || event.error === "interrupted") onEnd?.();
+    else onError();
+  };
+  try { engine.speak(item); } catch { onError(); }
 }

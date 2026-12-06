@@ -32,9 +32,11 @@ export function GET(request: Request) {
   }
   const allowed = process.env.TMAP_MAP_ALLOWED_ORIGINS?.split(",").some((value) => value.trim() === url.origin);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  const enabled = browserKey && /^[!-~]{8,512}$/.test(browserKey)
-    && browserKey !== serverKey && (allowed || loopback);
-  return json({ browserKey: enabled ? browserKey : null });
+  if (!browserKey || !/^[!-~]{8,512}$/.test(browserKey) || browserKey === serverKey) {
+    return json({ browserKey: null, vectorStatus: "unconfigured" });
+  }
+  if (!allowed && !loopback) return json({ browserKey: null, vectorStatus: "origin_not_allowed" });
+  return json({ browserKey, vectorStatus: "enabled" });
 }
 
 export async function POST(request: Request) {

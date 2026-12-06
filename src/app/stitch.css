@@ -165,6 +165,10 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
 .drive-heading { margin-bottom: 8px; }
 .drive-guidance > p { margin-top: 8px; }
 .drive-trip .route-metrics { margin-block: 8px; }
+.drive-trip .drive-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.drive-summary dd { overflow-wrap: anywhere; }
+.drive-map-follow { position: absolute; z-index: 2; inset-inline-end: 12px; inset-block-end: 12px; }
+.drive-map-status { margin-block-start: 4px; }
 .drive-options label { min-height: var(--touch); }
 .pwa-controls summary { min-height: var(--touch); }
 .sheet-toggle { display: none; }
@@ -228,7 +232,18 @@ body { font-family: "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
   [data-live-drive] .drive-hotspots { grid-row: 4; }
   [data-live-drive] .drive-heading { position: static; inset: auto; }
   [data-live-drive] .screen-header > div { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
-  [data-live-drive] .screen-header p { flex-basis: 100%; margin-top: 0; }
+  [data-live-drive] .workspace { padding-block: 4px 12px; }
+  [data-live-drive] .screen-header { margin-bottom: 4px; }
+  [data-live-drive] .drive-heading h2,
+  [data-live-drive] .header-nav,
+  [data-live-drive] .pwa-controls { display: none; }
+  [data-live-drive] .drive-heading { justify-content: flex-end; margin-bottom: 4px; }
+  [data-live-drive] .workspace-grid { gap: 6px; }
+  [data-live-drive] .drive-guidance, [data-live-drive] .drive-trip { padding: 8px; }
+  [data-live-drive] .drive-guidance > p { margin-top: 4px; }
+  [data-live-drive] .turn-card { padding: 8px; }
+  [data-live-drive] .map-panel { height: clamp(175px, calc(100dvh - 385px), 510px); }
+  [data-live-drive] .app-header { position: static; }
   [data-live-drive] .back-button { margin-bottom: 0; }
 }
 

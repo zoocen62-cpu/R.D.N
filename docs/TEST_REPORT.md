@@ -50,3 +50,21 @@ Node 26건, Python 11건, ESLint, TypeScript, 프로덕션 빌드 및 로컬 HTT
 - 조작과 기록은 동승자 또는 정차 상태에서 수행한다. 실제 주행 검증 전 앱을 상용 내비게이션 대체품으로 안내하지 않는다.
 
 전국 DB 구축 작업은 별도 승인 후 착수할 수 있다. GitHub 연결, Preview와 Production은 뒤따르는 별도 단계다.
+
+## STEP 17-B iPhone Safari 오류 조치
+
+2026-12-06 기준 진행 중. 사용자 제공 iPhone Safari 화면, Production HTTP 응답, 로컬 모의 검증을 확인했다. iPhone 재검증 및 Production 반영은 대기 중이다.
+
+| 오류 | 확인 근거와 조치 | 미확인 |
+| --- | --- | --- |
+| BUG-001 GPS | Production 문서는 HTTPS 200이며 `Permissions-Policy`가 없었다. 이전 출발지 흐름은 `getCurrentPosition`의 코드 1을 표시했고, 주행의 `watchPosition`은 실제 콜백 외에 Permissions API의 `denied`로도 감시를 종료할 수 있었다. 출발지는 최신 측정으로 재시도하고, 주행은 실제 콜백으로 거부·수신 실패·시간 초과를 판정한다. 약한 GPS와 오래된 신호를 구분하며 접힌 상태 패널에 오차(m), 측정 시각, 갱신 간격을 표시한다. 30m·10초는 기존 매칭용 기준이고 실기기 검증으로 보정되지 않았다. 기존 재탐색 18m 기준도 적용한다. | 첨부 화면의 최초 오류 코드 1을 반환한 iOS 설정 또는 브라우저 내부 원인. 실제 측정 오차. |
+| BUG-002 지도 | Production의 `GET /api/tmap`은 브라우저 키를 제공하지 않았으므로 SDK 로드 전에 정적 지도가 선택됐다. 이 응답만으로 키 누락, 잘못된 키 구성, Origin 불일치를 구별할 수 없다. 수정본은 설정과 SDK 실패 사유를 구분하고 Vector를 먼저 사용한다. 검증된 GPS에 따라 차량 마커·중심·지도 방향을 갱신하며, 방향 미확인 시 북쪽 기준과 방향 없는 마커를 사용한다. 재탐색 시 새 경로선을 적용하며 정적 지도에서는 자동 추적 제어를 표시하지 않는다. 정적 지도의 차량 위치 갱신은 로컬 오버레이다. | Preview의 별도 지도 키·정확한 Origin 설정과 Safari 실제 로드, 타일 표시, 계정 조건. |
+| BUG-003 음성 | 이전에는 음성이 기본 꺼짐이었고 낮은 GPS 정확도에서 경로 음성이 중단됐다. 이 조건으로 실제 재생 엔진의 실패를 판단할 수 없다. GPS와 독립적인 한국어 테스트를 추가했고, 사용자가 음성을 켠 상태라면 주행 시작 탭에서 초기화한다. `getVoices`·`voiceschanged`, `ko-KR`, 실제 시작·오류 콜백을 사용한다. GPS가 불확실한 동안 경로 음성을 중단하고 시각 안내를 유지한다. | iPhone 스피커·한국어 음성 재생과 지속적인 GPS 안내. |
+| BUG-004 주행 UI | [Stitch 인벤토리](design/stitch/step_12_production_design_freeze_screen_inventory.md)의 05 V2·12 V2(주야간 주행), 08 V2(재탐색), 11(도착), 13(Action Margin) 및 [통합 기록](design/STITCH_INTEGRATION.md)을 대조했다. 기존 앱은 상태·보조 도구가 지도 앞뒤에 펼쳐졌다. 모바일은 다음 행동·거리, 큰 지도, 남은 거리·시간·도착 예정 순으로 압축하고, 재탐색·도착·사전 준비 안내는 기존 엔진 상태를 연결했다. 좌표와 지도 개발 정보는 주행 화면에서 숨겼다. | 실제 Safari 주소창·Safe Area·세로/가로 시인성과 실차 안내. |
+
+- Production `/sw.js` 응답은 `no-cache, no-store, must-revalidate`이고, 기존 워커는 앱 HTML·JS·지도·GPS를 캐시에 저장하지 않는다. 열린 탭이나 설치 앱은 기존 번들을 실행할 수 있어 별도 Preview를 새 탭에서 열어 확인한다.
+- 공급자 조건 및 SDK의 실제 Safari 지원은 재검증 대상이다. `TMAP_MAP_ALLOWED_ORIGINS`는 정확한 앱 주소의 키 전달을 검사하는 서버 설정이다. TMAP 공급자 자체의 Referer 제한이나 이미 전달된 브라우저 키의 재사용을 보장하지 않는다. 별도 승인된 브라우저 지도 키와 Preview Origin이 있어야 실지도를 검증할 수 있다. [TMAP 공식 Vector JS 가이드](https://tmapapi.tmapmobility.com/main.html)
+- 관련 Node 테스트 24개, ESLint, TypeScript, Next.js 프로덕션 빌드 통과. 모바일 Edge 모의 검증에서 권한 거부·재허용, 위치 타임아웃, GPS 정확도 표시와 안내 복구, GPS 없이 음성 테스트, 음성 중복 방지, 단일 GPS 감시, 모의 Vector 로드·실패 fallback·마커·추적·방향·재탐색 경로선 전환, 정적 지도 API 재요청 억제, 320px 세로 및 667px 가로 넘침, 도착·Wake Lock 해제를 확인했다. 유료 API·Neon을 호출하지 않고 모의 응답을 사용했다.
+- iPhone 재검증은 Preview를 Safari 새 탭에서 열고 사이트 위치 권한을 허용한 후 ‘현재 위치’를 누른다. 정차 중 한국어 음성 테스트로 실제 재생을 확인한다. 주행을 시작하고 약한 신호 때 표시되는 오차, GPS 복구, 지도 종류·추적, 경로 이탈 시 이전 음성 취소와 신규 안내, 도착·종료를 확인한다. 화면 조작은 정차 상태 또는 동승자가 맡는다.
+
+공식 참고 자료는 [W3C Geolocation](https://www.w3.org/TR/geolocation/), [WebKit 음성 재생 구현](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/speech/SpeechSynthesis.cpp)이다.
